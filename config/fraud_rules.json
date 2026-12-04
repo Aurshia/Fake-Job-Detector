@@ -1,0 +1,90 @@
+[
+  {
+    "id": "payment",
+    "name": "Recruitment payment",
+    "description": "An applicant is asked to pay a recruitment or training fee.",
+    "severity": "high",
+    "weight": 35,
+    "pattern": "(?:advance payment|registration fee|processing fee|training fee|application fee|رجسٹریشن فیس|تربیتی فیس|فیس جمع|fees? jama|paise jama|فیس ادا)"
+  },
+  {
+    "id": "personal_payment",
+    "name": "Personal payment account",
+    "description": "Payment is requested to a personal account.",
+    "severity": "high",
+    "weight": 30,
+    "pattern": "(?:transfer|deposit|send|pay|bhej).{0,50}(?:personal account|personal wallet|zaati account|ذاتی اکاؤنٹ)"
+  },
+  {
+    "id": "credentials",
+    "name": "Credential request",
+    "description": "The advertisement asks for secrets or banking credentials.",
+    "severity": "critical",
+    "weight": 65,
+    "pattern": "(?:send|provide|share|enter|bhej|bata|بتائیں|بھیجیں).{0,35}(?:OTP|password|PIN\\b|bank login|پاس ورڈ|او ٹی پی)|(?:OTP|password|او ٹی پی|پاس ورڈ).{0,20}(?:bhej|share|بھیجیں)"
+  },
+  {
+    "id": "guaranteed",
+    "name": "Guaranteed hiring",
+    "description": "The wording promises hiring before selection.",
+    "severity": "medium",
+    "weight": 20,
+    "pattern": "(?:guaranteed (?:job|employment|hiring)|job guaranteed|pakki naukri|نوکری یقینی|یقینی نوکری)"
+  },
+  {
+    "id": "pressure",
+    "name": "High-pressure wording",
+    "description": "The application pressures the reader to act within minutes or hours.",
+    "severity": "medium",
+    "weight": 15,
+    "pattern": "(?:act now|within (?:one|two|1|2) hours|pay immediately|fauran payment|فوری ادائیگی)"
+  },
+  {
+    "id": "interview",
+    "name": "No screening",
+    "description": "Hiring is offered without interview or selection.",
+    "severity": "medium",
+    "weight": 15,
+    "pattern": "(?:no interview|without (?:an )?interview|bina interview|بغیر انٹرویو)"
+  },
+  {
+    "id": "free_email",
+    "name": "Personal email",
+    "description": "The recruiter uses a consumer email provider.",
+    "severity": "low",
+    "weight": 10,
+    "pattern": null
+  },
+  {
+    "id": "domain",
+    "name": "Recruiter domain disagreement",
+    "description": "The recruiter domain differs from an independently established employer domain.",
+    "severity": "medium",
+    "weight": 25,
+    "pattern": null
+  },
+  {
+    "id": "lookalike",
+    "name": "Employer domain imitation",
+    "description": "The submitted contact or application host resembles the established employer domain.",
+    "severity": "high",
+    "weight": 45,
+    "pattern": null
+  },
+  {
+    "id": "unsafe_link",
+    "name": "Suspicious application link",
+    "description": "The application URL uses a numeric host, credentials, or misleading URL syntax.",
+    "severity": "high",
+    "weight": 30,
+    "pattern": null
+  },
+  {
+    "id": "official_conflict",
+    "name": "Official vacancy details differ",
+    "description": "Matching official vacancy records differ on a material, comparable field.",
+    "severity": "high",
+    "weight": 35,
+    "pattern": null
+  }
+]

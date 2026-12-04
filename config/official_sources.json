@@ -1,0 +1,9 @@
+[
+  {"name":"National Jobs Portal","domain":"njp.gov.pk","category":"Pakistan recruitment portal"},
+  {"name":"Federal Public Service Commission","aliases":["FPSC"],"domain":"fpsc.gov.pk","category":"Pakistan recruitment portal","url":"https://www.fpsc.gov.pk/"},
+  {"name":"Khyber Pakhtunkhwa Public Service Commission","domain":"kppsc.gov.pk","category":"Pakistan recruitment portal"},
+  {"name":"Punjab Public Service Commission","domain":"ppsc.gop.pk","category":"Pakistan recruitment portal"},
+  {"name":"Sindh Public Service Commission","domain":"spsc.gov.pk","category":"Pakistan recruitment portal"},
+  {"name":"Balochistan Public Service Commission","domain":"bpsc.gob.pk","category":"Pakistan recruitment portal"},
+  {"name":"Securities and Exchange Commission of Pakistan","domain":"secp.gov.pk","category":"company registry"}
+]

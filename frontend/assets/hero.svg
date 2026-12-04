@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 378" role="img" aria-labelledby="hero-title">
+<title id="hero-title">A recruitment listing under a magnifying glass, highlighting a request for payment</title>
+<defs>
+<pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0v23" fill="none" stroke="#DCE8A8" stroke-opacity=".105"/></pattern>
+<pattern id="grain" width="5" height="7" patternUnits="userSpaceOnUse"><path d="M1 1h1m2 4h1" stroke="#DDD8CC" stroke-opacity=".045"/></pattern>
+<clipPath id="lens"><circle cx="354" cy="178" r="81"/></clipPath>
+<filter id="shadow" x="-40%" y="-40%" width="200%" height="200%"><feDropShadow dx="1" dy="7" stdDeviation="9" flood-color="#0A2119" flood-opacity=".65"/></filter>
+</defs>
+<rect width="590" height="378" fill="#173D32"/><rect width="590" height="378" fill="url(#grid)"/><rect width="590" height="378" fill="url(#grain)"/>
+<path d="M24 44V24h20m502 0h20v20M24 334v20h20m502 0h20v-20" fill="none" stroke="#DCE8A8" opacity=".55"/>
+<path d="M54 295v-19m-9 9h18M523 76v-17m-8 8h16M478 319v-14m-7 7h14" stroke="#DCE8A8" opacity=".62"/>
+<g transform="translate(134 45) rotate(-9 115 145)"><rect x="10" y="10" width="229" height="294" fill="#102C24" stroke="#B0B582" opacity=".75"/>
+<rect width="229" height="294" fill="#FFFCF5" filter="url(#shadow)"/>
+<path d="M19 27h191M19 266h191" stroke="#AAA694"/>
+<text x="20" y="21" font-family="monospace" font-size="8" letter-spacing="1.7" fill="#173D32">CLASSIFIEDS / RECRUITMENT</text>
+<text x="19" y="65" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#173D32">Job opportunity</text>
+<path d="M19 77h191" stroke="#173D32" stroke-width="2"/>
+<path d="M20 96h156m-156 11h136m-136 14h179m-179 11h148m-148 11h165m-165 72h161m-161 12h139m-139 12h168" stroke="#B3AD9D" stroke-width="3"/>
+<rect x="19" y="155" width="189" height="40" fill="#F5C4A8"/>
+<text x="26" y="172" font-family="monospace" font-size="9" fill="#202420">APPLICATION REQUIREMENT</text>
+<text x="26" y="186" font-family="Georgia, serif" font-size="14" fill="#202420">Advance fee requested</text>
+<text x="19" y="282" font-family="monospace" font-size="8" letter-spacing="1" fill="#173D32">ILLUSTRATIVE LISTING</text>
+</g>
+<g filter="url(#shadow)"><path d="m413 240 74 66" stroke="#112E26" stroke-width="39" stroke-linecap="round"/><path d="m417 241 70 63" stroke="#E86F38" stroke-width="26" stroke-linecap="round"/><path d="m434 253 58 52" stroke="#F8A477" stroke-width="2" stroke-linecap="round"/>
+<circle cx="354" cy="178" r="89" fill="#FFFCF5" stroke="#DCE8A8" stroke-width="10"/>
+<g clip-path="url(#lens)" transform="rotate(-9 354 178)">
+<rect x="263" y="94" width="205" height="168" fill="#FFFCF5"/><path d="M265 120h162m-162 13h169m-169 83h164m-164 14h145" stroke="#B3AD9D" stroke-width="3"/>
+<rect x="254" y="146" width="206" height="51" fill="#F7BC9B"/><path d="M257 195h200" stroke="#B34D22" stroke-dasharray="4 4"/>
+<text x="292" y="163" font-family="monospace" font-size="8" letter-spacing="1.15" fill="#5D391E">PAYMENT REQUEST</text>
+<text x="293" y="187" font-family="Georgia, serif" font-weight="bold" font-size="20" fill="#202420">Advance fee</text>
+</g>
+<circle cx="354" cy="178" r="85" fill="none" stroke="#132F27" stroke-width="3"/><path d="M309 118a76 76 0 0 1 69-12" fill="none" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</g>
+<path d="M439 128h40l15-15h54" fill="none" stroke="#E86F38" stroke-width="1.5"/><circle cx="439" cy="128" r="3" fill="#E86F38"/>
+<text x="548" y="104" text-anchor="end" font-family="monospace" font-size="10" letter-spacing="1.3" fill="#F3AE84">FLAGGED DETAIL</text>
+</svg>

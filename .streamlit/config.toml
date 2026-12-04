@@ -1,0 +1,21 @@
+[theme]
+base = "light"
+primaryColor = "#173D32"
+backgroundColor = "#F5F1E8"
+secondaryBackgroundColor = "#FFFCF5"
+textColor = "#202420"
+borderColor = "#9A9588"
+showWidgetBorder = true
+baseRadius = "0.25rem"
+buttonRadius = "0.25rem"
+font = "Arial, Noto Sans Arabic, Tahoma, sans-serif"
+headingFont = "Georgia, Times New Roman, serif"
+codeFont = "Consolas, monospace"
+paddingTop = "0.65rem"
+paddingBottom = "2.5rem"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+maxUploadSize = 8

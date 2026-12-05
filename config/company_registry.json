@@ -289,5 +289,35 @@
     ],
     "verified_on": "2026-12-04",
     "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "National Database and Registration Authority",
+    "aliases": ["NADRA"],
+    "website_domains": ["nadra.gov.pk", "www.nadra.gov.pk"],
+    "careers_domains": ["careers.nadra.gov.pk"],
+    "partners": [],
+    "sources": ["https://www.nadra.gov.pk/", "https://careers.nadra.gov.pk/"],
+    "verified_on": "2026-12-05",
+    "notes": "The NADRA homepage links directly to this jobs host. Direct vacancy access can be restricted."
+  },
+  {
+    "name": "Federal Public Service Commission",
+    "aliases": ["FPSC", "Federal Public Service Commission Pakistan"],
+    "website_domains": ["fpsc.gov.pk", "www.fpsc.gov.pk"],
+    "careers_domains": ["cp.fpsc.gov.pk", "apply.fpsc.gov.pk"],
+    "partners": [],
+    "sources": ["https://www.fpsc.gov.pk/", "https://cp.fpsc.gov.pk/gr_one/index.php", "https://apply.fpsc.gov.pk/"],
+    "verified_on": "2026-12-05",
+    "notes": "This is a federal recruitment authority. A hosted listing may name a separate government employer."
+  },
+  {
+    "name": "State Bank of Pakistan",
+    "aliases": ["SBP"],
+    "website_domains": ["sbp.org.pk", "www.sbp.org.pk"],
+    "careers_domains": ["career.sbp.org.pk"],
+    "partners": [],
+    "sources": ["https://www.sbp.org.pk/careers", "https://www.sbp.org.pk/careers/data-analyst-media-monitoring", "https://career.sbp.org.pk/how_to_apply"],
+    "verified_on": "2026-12-05",
+    "notes": "The official vacancy page names the application portal. Some pages may reject automated access."
   }
 ]

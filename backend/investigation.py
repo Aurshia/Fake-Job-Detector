@@ -13,6 +13,7 @@ from backend.diagnostics import MODEL_EVENTS
 from backend.job_extraction import ExtractionResult, extract_job
 from backend.source_registry import check_domain, lookalike, target, words
 from backend.source_verification import AUTHORIZED, SourceRequest, SourceResult, verify_source
+from backend.spoken_report import sign_narration
 
 Overall = Literal["Verified vacancy — low observed risk", "High fraud risk", "Suspicious", "Unverified",
                   "Insufficient information"]
@@ -96,6 +97,8 @@ class InvestigationReport(BaseModel):
     seconds: float
     input_review: InputReview | None = None
     corrected_text: str | None = None
+    narration: str | None = None
+    narration_token: str | None = None
 
 
 FEE_STEP = "Pause the application. Do not send recruitment fees, banking credentials or verification codes."
@@ -269,6 +272,29 @@ def explain(decision, use_ai, capture):
                        ordered_ids=ordered, next_steps=next_steps)
 
 
+def narration_for(decision, content, source, channel, explanation, partial):
+    labels = {
+        "recognized_employer_domain": "The advertised application domain is recognized.",
+        "recognized_recruitment_partner": "The advertised recruitment platform is recognized for this employer.",
+        "conflicting": "The advertised application domain conflicts with the employer.",
+        "unverified": "The advertised application channel remains unverified.",
+        "missing": "No advertised application link was identified.",
+    }
+    warnings = [item.explanation for item in content.indicators if item.certainty == "confirmed_in_text"]
+    if not warnings:
+        warnings = [finding.summary for finding in decision.findings
+                    if finding.id.startswith(("impersonation_", "channel_conflict_", "vacancy_conflict"))]
+    statements = [f"Overall assessment. {decision.assessment}.",
+                  f"Content assessment. {content.content_risk}.",
+                  f"Vacancy status. {source.vacancy_status}.", labels[channel]]
+    statements.extend(list(dict.fromkeys(warnings))[:3])
+    if partial:
+        statements.append("Some investigation checks could not finish.")
+    statements.append(RECRUITER_LIMIT)
+    statements.extend(explanation.next_steps)
+    return " ".join(statements)
+
+
 def investigate(request: InvestigationRequest, *, progress: Callable | None = None, capture=None):
     """Run the stages sequentially and share the Phase 1 extraction by identity."""
     started = perf_counter()
@@ -313,9 +339,12 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
     limitations = list(dict.fromkeys([*extraction.warnings, *content.warnings, *source.limitations]))
     if explanation.status == "fallback":
         limitations.append("The optional model explanation was unavailable. The report uses a deterministic explanation.")
+    partial = any(stage.state == "partial" for stage in stages.values())
+    narration = narration_for(decision, content, source, channel, explanation, partial)
     return InvestigationReport(decision=decision, extraction=extraction, content=content, source=source,
                                application_channel=channel, explanation=explanation, stages=stages,
-                               partial=any(stage.state == "partial" for stage in stages.values()),
+                               partial=partial,
                                model_calls=model_calls, limitations=limitations,
                                seconds=round(perf_counter() - started, 3), input_review=request.input_review,
-                               corrected_text=request.text if request.input_review else None)
+                               corrected_text=request.text if request.input_review else None,
+                               narration=narration, narration_token=sign_narration(narration))

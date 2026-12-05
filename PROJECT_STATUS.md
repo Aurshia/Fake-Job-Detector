@@ -173,3 +173,7 @@ English Tesseract OCR and OpenCV QR decoding now feed reviewed image text into t
 
 Whisper Tiny English runs locally with CTranslate2 CPU INT8. In 17 synthetic audio cases, the worker accepted 15 recordings and rejected both unsupported inputs. Word error rate was 10.48%, critical phrase recognition was 19/21 and confirmed indicator agreement was 13/15. The live API and browser verified the authorized upload, transcript correction, timestamps and grounded fee finding. All 166 automated tests passed. [Phase 7 report](PHASE_7_TEST_REPORT.md)
 
+## Phase 8 spoken reports and final integration
+
+Windows speech synthesis rendered the validated report in a browser-tested WAV player. The unified desk offers Text, Image and Audio, and the registry now includes 16 records. The Windows launcher passed its service and dependency checks. Four final live text browser cases and the spoken recruiter-message workflow passed. The complete suite passed 178/178 tests. [Phase 8 report](PHASE_8_TEST_REPORT.md) · [Final project report](FINAL_PROJECT_REPORT.md)
+

@@ -8,8 +8,8 @@ from typing import Annotated
 import anyio
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
-from pydantic import ValidationError
-from starlette.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from backend import inputs, models, pipeline, retrieval, storage
@@ -21,6 +21,7 @@ from backend.image_input import ImagePreview, image_preview
 from backend.job_extraction import ExtractionRequest, ExtractionResult, extract_job
 from backend.schemas import Options, Report, TextRequest, URLRequest
 from backend.source_verification import SourceRequest, SourceResult, verify_source
+from backend.spoken_report import speak, verify_narration
 
 load_dotenv()
 app = FastAPI(title="JobShield", version="0.1.0")
@@ -72,6 +73,24 @@ def investigate_advertisement(request: InvestigationRequest, stream: bool = Fals
     if stream:
         return event_stream(lambda progress: investigate(request, progress=progress))
     return investigate(request)
+
+
+class SpeechRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=1, max_length=12500)
+
+
+@app.post("/api/report/audio", dependencies=auth, response_class=Response,
+          responses={200: {"content": {"audio/wav": {}}}})
+def report_audio(request: SpeechRequest):
+    try:
+        text = verify_narration(request.token)
+        audio = speak(text)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(503, str(error)) from error
+    return Response(audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")

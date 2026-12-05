@@ -13,8 +13,7 @@ st.set_page_config(page_title="JobShield", page_icon=str(ASSETS / "fingerprint.s
 INPUTS = {
     "text": ("Paste advertisement", "Start with copied listing text.", "evidence"),
     "image": ("Scan a poster", "Read text from a photo or screenshot.", "scan"),
-    "pdf": ("Inspect a document", "Extract the text from a PDF.", "document"),
-    "url": ("Investigate a URL", "Retrieve a publicly accessible listing.", "lens"),
+    "audio": ("Review a voice message", "Transcribe a short recruiter recording.", "document"),
 }
 DESK_RESULTS = ("phase1_result", "content_risk_result", "source_result", "investigation_result")
 
@@ -46,7 +45,8 @@ def open_desk(reassessment=None, mode="Text"):
     st.session_state["phase1_text"] = reassessment["analyzed_text"] if reassessment else ""
     st.session_state["source_job_url"] = ""
     st.session_state["desk_mode"] = mode
-    for key in DESK_RESULTS:
+    for key in (*DESK_RESULTS, "media_signature", "media_preview", "media_corrected", "media_source",
+                "media_qr", "spoken_audio"):
         st.session_state.pop(key, None)
     st.switch_page(DESK)
 
@@ -83,14 +83,12 @@ def workspace():
     st.space("small")
     section_title("Open a new case")
     with st.container(key="case-options"):
-        for column, (kind, (label, description, icon)) in zip(st.columns(4, gap="medium"), INPUTS.items()):
+        for column, (kind, (label, description, icon)) in zip(st.columns(3, gap="medium"), INPUTS.items()):
             with column, st.container(key=f"source-{kind}", gap="small"):
                 st.html(f'<div class="js-intake">{image(icon)}<h3>{label}</h3><p>{description}</p></div>')
-                st.button({"text": "Paste text", "image": "Scan image", "pdf": "Open PDF", "url": "Enter URL"}[kind],
+                st.button({"text": "Paste text", "image": "Scan image", "audio": "Transcribe audio"}[kind],
                           key=f"workspace-{kind}", width="stretch", on_click=open_desk,
-                          args=(None, "Image" if kind == "image" else "Text"),
-                          disabled=kind not in {"text", "image"},
-                          help=None if kind in {"text", "image"} else "Available in a later phase.")
+                          args=(None, kind.capitalize()))
     st.space("small")
     st.html('<section class="js-privacy"><h2>Your device. Your data.</h2>'
             '<p>The local model reads pasted text on this machine.</p></section>')

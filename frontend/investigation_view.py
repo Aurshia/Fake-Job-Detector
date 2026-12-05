@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import streamlit as st
@@ -30,6 +31,29 @@ def run_investigation(body):
     return report
 
 
+def listen(report):
+    token = report.get("narration_token")
+    if not token:
+        return
+    signature = hashlib.sha256(token.encode("ascii")).hexdigest()
+    if st.session_state.get("spoken_signature") != signature:
+        st.session_state.pop("spoken_audio", None)
+        st.session_state["spoken_signature"] = signature
+    if st.button("Listen to Report", icon=":material/volume_up:"):
+        with st.spinner("Preparing local speech", show_time=True):
+            try:
+                st.session_state["spoken_audio"] = client.spoken_report(token)
+            except client.ApiError as error:
+                st.error(str(error))
+    if audio := st.session_state.get("spoken_audio"):
+        if st.button("Stop playback"):
+            st.session_state.pop("spoken_audio", None)
+        else:
+            st.audio(audio, format="audio/wav", alt="Spoken investigation report")
+            with st.expander("Spoken report transcript"):
+                st.html(text_block(report["narration"]))
+
+
 def show_investigation(report):
     decision, explanation = report["decision"], report["explanation"]
     st.html('<h2 class="js-section-title">Investigation result</h2>')
@@ -42,6 +66,7 @@ def show_investigation(report):
     ]
     st.html('<dl class="js-assessments js-investigation">' + "".join(row(*item) for item in summary) + "</dl>")
     st.caption(f'Investigation completed in {report["seconds"]:.1f} seconds')
+    listen(report)
     if report["partial"]:
         st.warning("Some checks could not finish. Review the available evidence and limitations below.")
     if review := report.get("input_review"):
@@ -72,5 +97,6 @@ def show_investigation(report):
         show_extraction(report["extraction"], export=False)
     show_content_risk(report["content"], standalone=False)
     show_sources(report["source"], export=False)
-    st.download_button("Download investigation JSON", json.dumps(report, ensure_ascii=False, indent=2),
+    exported = {key: value for key, value in report.items() if key != "narration_token"}
+    st.download_button("Download investigation JSON", json.dumps(exported, ensure_ascii=False, indent=2),
                        "jobshield-investigation.json", "application/json", on_click="ignore")

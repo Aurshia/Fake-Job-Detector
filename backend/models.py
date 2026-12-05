@@ -1,4 +1,5 @@
 import json
+import os
 from functools import lru_cache
 from threading import Lock
 from time import perf_counter
@@ -20,6 +21,14 @@ UNTRUSTED = (
 )
 
 
+def residency_option():
+    value = os.getenv("JOBSHIELD_OLLAMA_KEEP_ALIVE_SECONDS", "").strip()
+    # Preserve the Ollama server setting when no valid override is supplied.
+    if value.isascii() and value.isdecimal() and len(value) <= 3 and int(value) <= 600:
+        return {"keep_alive": int(value)}
+    return {}
+
+
 def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_MODEL, response_log=None):
     with LLM_LOCK, httpx.Client(base_url=OLLAMA_URL, trust_env=False, timeout=90) as client:
         for attempt in range(2):
@@ -34,7 +43,7 @@ def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_
                         {"role": "system", "content": UNTRUSTED + instruction},
                         {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
                     ],
-                })
+                } | residency_option())
                 response.raise_for_status()
                 payload = response.json()
                 content = payload["message"]["content"]

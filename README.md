@@ -1,71 +1,42 @@
 # JobShield
 
-Paste an English job advertisement into **New Investigation**, optionally enter a specific public vacancy URL, and choose **Investigate Job**. JobShield combines local extraction, content risk, and official-source evidence. The report shows vacancy and recruitment-channel findings separately. The individual analysis actions remain available under **Advanced analysis**. Case Files preserves earlier reports.
+JobShield is a local recruitment-fraud investigation assistant for Windows 11. Enter an English job advertisement, upload a screenshot or poster, or transcribe an authorized recruiter voice message. Review extracted text, then run **Investigate Job**. The same evidence-based pipeline handles all three inputs.
 
-See the [Phase 4 investigation report](PHASE_4_TEST_REPORT.md), [extraction workflow](docs/PHASE_1_EXTRACTION.md), [content risk evaluation](PHASE_2_TEST_REPORT.md), and [official source verification report](PHASE_3_TEST_REPORT.md). The diagram and verification sections below document the earlier pipeline.
+The report shows content indicators and grounded excerpts, vacancy verification, application and email domains, recruiter limitations, recommended next steps and timings. **Listen to Report** synthesizes a spoken summary in Windows. The individual extraction, content and source checks are available under **Advanced analysis** in Text mode.
 
-```mermaid
-flowchart LR
-  A[Streamlit] -->|Local authenticated HTTP| B[FastAPI]
-  B --> C[OCR and text extraction]
-  B --> D[Ollama on localhost]
-  B --> E[CPU multilingual MiniLM]
-  B -->|Online mode| F[DDGS and public webpages]
-  B --> G[Evidence checks and fraud rules]
-  B -->|Opt-in| H[SQLite]
-```
+## Windows installation
 
-## Windows setup
-
-The reference configuration targets the HP EliteBook 850 G6 with four CPU cores and 16 GB RAM. It uses Python 3.11, four inference threads, CPU PyTorch, a 3B Ollama model and local model caches. The first setup downloads dependencies and models. Subsequent offline analysis uses the files on disk.
-
-From the project directory in PowerShell:
+The tested system has an Intel Core i7-8665U, 16 GB RAM, and a 2 GiB Radeon 550X. Qwen and Whisper run on CPU. Install Python and the local Ollama application, then run these commands from the repository in PowerShell.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 ollama pull qwen2.5:3b-instruct
-ollama list
-.venv/Scripts/python.exe -c "import truststore; truststore.inject_into_ssl(); from backend.models import download_embeddings; download_embeddings()"
+.venv/Scripts/python.exe -m scripts.install_speech_model
 ```
 
-Install the Windows Tesseract build and select English and Urdu. If the installer omits Urdu, put the official `urd.traineddata` file in the installation's `tessdata` directory. Check both languages with `tesseract --list-langs`, or use the full executable path. Set `TESSERACT_CMD=C:/Program Files/Tesseract-OCR/tesseract.exe` in `.env` if autodetection fails. [Tesseract Windows installation](https://github.com/tesseract-ocr/tessdoc/blob/main/Installation.md) · [Official Urdu data](https://github.com/tesseract-ocr/tessdata_fast/blob/main/urd.traineddata)
+The Whisper installation is needed for audio transcription. For image input, install Tesseract for Windows with `eng.traineddata`. JobShield checks PATH and standard Windows installation locations. Set `TESSERACT_CMD` in `.env` if the executable is installed elsewhere. Spoken reports use an installed English Windows speech voice. [Ollama installation](https://ollama.com/download/windows) · [Tesseract installation](https://tesseract-ocr.github.io/tessdoc/Installation.html)
 
-For the default installation, verify the language data in PowerShell with:
+Setup creates `.env` with a local API key if the file does not exist. Keep that key private. `JOBSHIELD_WHISPER_DIR` can point to installed local weights. Leave `JOBSHIELD_OLLAMA_KEEP_ALIVE_SECONDS` unset to use Ollama’s normal policy. The optional override accepts an integer from 0 to 600 seconds. Setting it to 0 unloads the model after a request and increases subsequent loading time.
+
+## Start and use
 
 ```powershell
-& "C:\Program Files\Tesseract-OCR\tesseract.exe" --list-langs
+powershell -ExecutionPolicy Bypass -File scripts/start-jobshield.ps1
 ```
 
-The list should include `eng` and `urd`. An incorrect `TESSDATA_PREFIX` can cause a working executable to miss its language files. Check that it points to the actual `tessdata` directory if you set it. Restart the backend after changing `.env` and use **Refresh local status** in the Investigation Desk or Methodology. Text-based PDFs can still be analyzed without OCR. The MiniLM readiness row indicates whether its local files are cached. A case dossier lists actual evidence and keeps any inference warning with the report.
+The launcher reuses a running Ollama service, checks the model and local dependencies, and starts the authenticated backend and frontend on loopback. If you have an older backend already running on the selected port, stop that instance or use `-ApiPort 8771 -FrontendPort 8772`. Open [Investigation Desk](http://127.0.0.1:8501). API documentation is served at [local FastAPI docs](http://127.0.0.1:8000/docs).
 
-If PyTorch fails to import with `WinError 126`, confirm the project uses the pinned CPU wheel and check the Windows Visual C++ runtime. Setup creates a secure random `JOBSHIELD_API_KEY` if `.env` does not exist. Fill the key yourself with a new value from `python -c "import secrets; print(secrets.token_urlsafe(32))"` if you started by copying `.env.example`. Keep the key private.
+1. Select **Text**, **Image**, or **Audio**. Images accept PNG and JPEG. Audio accepts WAV, MP3, Ogg/Opus, FLAC and M4A, up to 8 MiB and 90 seconds.
+2. For media, run the preview and check the original text before correcting it. Decoded QR content is displayed as text. To request a public source from media, select or enter the URL and explicitly confirm retrieval.
+3. Run **Investigate Job**. The report keeps content risk, vacancy match, application channel and recruiter identity separate.
+4. Choose **Listen to Report**, play or pause in the player, or select **Stop playback**. Download JSON for the report and evidence.
 
-Open two PowerShell terminals:
+The app retrieves only the selected public verification source, subject to address and redirect protections. Inference, OCR, speech recognition and synthesis run locally. Network failures or missing models can preserve partial findings. Report audio is generated from the validated summary, and uploads are not added to the application archive.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/start-backend.ps1
-```
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/start-frontend.ps1
-```
-
-Open the interface at [localhost:8501](http://127.0.0.1:8501). JobShield's authenticated API is at [localhost:8000/docs](http://127.0.0.1:8000/docs). Ollama's separate local API serves model inference on port 11434.
-
-## Verification
-
-Choose **Offline Analysis Mode** for local OCR, extraction, rules and AI analysis. A URL requires **Online Verification Mode**. Use this mode to retrieve public pages, compare known official domains, and rank relevant evidence. An unavailable provider leaves an evidence gap and adds no fraud weight. Add public URLs or a supporting document to reassess. Reports stay in memory unless you enable saving. JSON retains the underlying fields and printable HTML uses the selected English or Urdu layout.
-
-Offline mode makes no public application requests. Online search sends limited company and vacancy terms and retrieves public URLs. Uploaded documents stay on this machine. Delete saved results using Case Files. Pages use certificate verification and public address checks for each redirect. Source eligibility is conservative. See [Architecture](docs/ARCHITECTURE.md) for how to configure official employer domains independently of submitted ads.
-
-## Checks and evaluation
+## Testing and results
 
 ```powershell
 .venv/Scripts/python.exe -m pytest -q
-.venv/Scripts/python.exe -m scripts.evaluate data/evaluation/fake_job_postings.csv --test-limit 20
 ```
 
-See the [API guide](docs/API_DOCUMENTATION.md), [AI methodology](docs/AI_METHODOLOGY.md), [evaluation guide](docs/EVALUATION.md), [user guide](docs/USER_GUIDE.md), [viva walkthrough](docs/VIVA_PREPARATION.md) and [actual project results](PROJECT_STATUS.md).
-
-The pretrained models are [Qwen2.5 3B Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) and [multilingual MiniLM](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2). Their model cards specify their license terms. Tesseract uses Apache-2.0 recognition software and trained data. PyMuPDF has AGPL and commercial licensing terms. Review licenses before redistributing a packaged application.
-
+[Final project report](FINAL_PROJECT_REPORT.md) · [Phase 5 core evaluation](PHASE_5_TEST_REPORT.md) · [Phase 6 OCR and QR](PHASE_6_TEST_REPORT.md) · [Phase 7 speech recognition](PHASE_7_TEST_REPORT.md) · [Phase 8 spoken reports](PHASE_8_TEST_REPORT.md)

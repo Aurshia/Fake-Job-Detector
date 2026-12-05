@@ -38,6 +38,15 @@ def request(method, path, **kwargs):
         raise ApiError("Could not reach the JobShield API. Check that the backend is running.") from error
 
 
+def spoken_report(token):
+    try:
+        response = httpx.request("POST", f"{API}/api/report/audio", json={"token": token}, **options())
+        check(response)
+        return response.content
+    except httpx.HTTPError as error:
+        raise ApiError("Could not reach the local speech service.") from error
+
+
 def investigate(kind, data, on_progress):
     return streamed_report(f"/api/verify/{kind}", data, on_progress)
 

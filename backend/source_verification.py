@@ -221,7 +221,7 @@ def status_for(page, selected, company, comparisons, limitations, unreachable):
     return "Unverified"
 
 
-def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None):
+def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True):
     start = perf_counter()
     extraction_start = start
     extraction = extraction if extraction is not None else extract_job(text)
@@ -237,13 +237,15 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
     if extraction.status != "complete":
         limitations.append("Job details were extracted with incomplete local model coverage.")
     page = unreachable = None
-    if not selected:
+    if not retrieve:
+        limitations.append("Public retrieval requires confirmation for this media input.")
+    elif not selected:
         limitations.append("Supply a specific public job URL to retrieve the vacancy."
                            if len(links) < 2 else "Multiple application URLs were found. Select one URL to retrieve.")
     elif selected.status == "invalid":
         unreachable = "The supplied URL is invalid or uses an unsupported protocol or port."
     retrieval_started = perf_counter()
-    if selected and not unreachable:
+    if selected and not unreachable and retrieve:
         page, unreachable = reach_page(chosen)
     retrieval_seconds = perf_counter() - retrieval_started
     if unreachable:

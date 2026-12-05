@@ -165,3 +165,7 @@ On 5 December 2026, all 33 controlled holdout assessments matched their expected
 
 The 55-scenario controlled benchmark matched 53 exact hybrid decision labels and passed all 705 hybrid evidence checks. Zero false reassurances and incorrect high-risk outcomes were observed. Both decision differences were abstentions. The hybrid recovered two source conflicts missed by deterministic comparison. Mean hybrid time was 20.734 seconds and sampled Ollama working set peaked at 2,279 MiB. The 159-test regression suite passed. [Phase 5 report](PHASE_5_TEST_REPORT.md)
 
+## Phase 6 image investigation
+
+English Tesseract OCR and OpenCV QR decoding now feed reviewed image text into the unified investigation. The 22-image benchmark recovered all three QR URLs. Playwright passed the poster, payment screenshot and unconfirmed QR workflows. All 163 automated tests passed. [Phase 6 report](PHASE_6_TEST_REPORT.md)
+

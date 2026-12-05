@@ -4,6 +4,7 @@ from frontend import client, dossier
 from frontend.content_risk_view import show_content_risk
 from frontend.extraction_view import show_extraction
 from frontend.investigation_view import run_investigation, show_investigation
+from frontend.media_input import image_review, show_media_preview
 from frontend.source_view import show_sources
 from frontend.design import ASSETS, case_number, escape, image, note, stamp, timestamp
 
@@ -41,9 +42,10 @@ def title(heading, label, description=""):
             f'<h1>{escape(heading)}</h1>{details}</div>')
 
 
-def open_desk(reassessment=None):
+def open_desk(reassessment=None, mode="Text"):
     st.session_state["phase1_text"] = reassessment["analyzed_text"] if reassessment else ""
     st.session_state["source_job_url"] = ""
+    st.session_state["desk_mode"] = mode
     for key in DESK_RESULTS:
         st.session_state.pop(key, None)
     st.switch_page(DESK)
@@ -86,7 +88,9 @@ def workspace():
                 st.html(f'<div class="js-intake">{image(icon)}<h3>{label}</h3><p>{description}</p></div>')
                 st.button({"text": "Paste text", "image": "Scan image", "pdf": "Open PDF", "url": "Enter URL"}[kind],
                           key=f"workspace-{kind}", width="stretch", on_click=open_desk,
-                          disabled=kind != "text", help=None if kind == "text" else "Available in a later phase.")
+                          args=(None, "Image" if kind == "image" else "Text"),
+                          disabled=kind not in {"text", "image"},
+                          help=None if kind in {"text", "image"} else "Available in a later phase.")
     st.space("small")
     st.html('<section class="js-privacy"><h2>Your device. Your data.</h2>'
             '<p>The local model reads pasted text on this machine.</p></section>')
@@ -118,6 +122,16 @@ def system_health():
 def desk():
     title("Investigation desk", "Advertisement analysis",
           "Extract job details, check for risk indicators, or compare the advertisement with an official source.")
+    mode = st.segmented_control("Input mode", ["Text", "Image"], default="Text", required=True, key="desk_mode")
+    if st.session_state.get("active_desk_mode") != mode:
+        for key in (*DESK_RESULTS, "media_signature", "media_preview", "media_corrected", "media_source",
+                    "media_confirmed"):
+            st.session_state.pop(key, None)
+        st.session_state["active_desk_mode"] = mode
+    if mode == "Image":
+        media_desk("image", image_review())
+        system_health()
+        return
     with st.container(key="desk"), st.form("phase1-form", border=False):
         left, right = st.columns([1.35, 1], gap="large")
         with left:
@@ -177,6 +191,37 @@ def desk():
     if result := st.session_state.get("source_result"):
         show_sources(result)
     system_health()
+
+
+def media_desk(kind, preview):
+    if preview is None:
+        return
+    show_media_preview(kind, preview)
+    corrected = st.text_area("Review and correct extracted text", key="media_corrected", height=220, max_chars=24000)
+    qr_urls = preview.get("qr_urls", [])
+    selected = st.selectbox("Decoded QR URL to verify", [None, *qr_urls], key="media_qr",
+                            format_func=lambda value: value or "No QR URL selected") if qr_urls else None
+    typed = st.text_input("Public job URL (optional)", key="media_source", max_chars=2048,
+                          help="Only the selected URL is sent for source verification after confirmation.")
+    url = typed.strip() or selected
+    # A changed upload or target needs a fresh confirmation.
+    confirmation_key = f'media_confirmed:{st.session_state.get("media_signature")}:{url}'
+    confirmed = st.checkbox("Confirm retrieval of this public URL", key=confirmation_key) if url else False
+    signature = (kind, corrected, url, confirmed)
+    if st.session_state.get("media_submission") != signature:
+        st.session_state.pop("investigation_result", None)
+    if st.button("Investigate Job", key="investigate_media", type="primary", disabled=not corrected.strip()):
+        st.session_state.pop("investigation_result", None)
+        st.session_state["media_submission"] = signature
+        result = run_investigation({
+            "text": corrected, "job_url": url if confirmed else None,
+            "input_review": {"kind": kind, "original_text": preview["text"], "seconds": preview["seconds"],
+                             "source_confirmed": confirmed},
+        })
+        if result:
+            st.session_state["investigation_result"] = result
+    if result := st.session_state.get("investigation_result"):
+        show_investigation(result)
 
 
 @st.dialog("Delete saved case")

@@ -43,6 +43,15 @@ def show_investigation(report):
     st.caption(f'Investigation completed in {report["seconds"]:.1f} seconds')
     if report["partial"]:
         st.warning("Some checks could not finish. Review the available evidence and limitations below.")
+    if review := report.get("input_review"):
+        mode = "Image OCR" if review["kind"] == "image" else "Audio transcription"
+        edited = "reviewed text edited" if review["original_text"] != report["corrected_text"] else "original text used"
+        st.caption(f'{mode} · {review["seconds"]:.2f} seconds · {edited}')
+        with st.expander("Input text and corrections"):
+            st.caption("Original extracted text")
+            st.html(text_block(review["original_text"]))
+            st.caption("Text investigated")
+            st.html(text_block(report["corrected_text"]))
     st.html('<h3 class="js-section-title">Investigator explanation</h3>' + text_block(explanation["text"]))
     st.html('<h3 class="js-section-title">Recommended next steps</h3>')
     for step in explanation["next_steps"]:

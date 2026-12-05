@@ -16,6 +16,7 @@ from backend import inputs, models, pipeline, retrieval, storage
 from backend.content_risk import Assessment, assess_content
 from backend.extraction import normalize_url
 from backend.investigation import InvestigationReport, InvestigationRequest, investigate
+from backend.image_input import ImagePreview, image_preview
 from backend.job_extraction import ExtractionRequest, ExtractionResult, extract_job
 from backend.schemas import Options, Report, TextRequest, URLRequest
 from backend.source_verification import SourceRequest, SourceResult, verify_source
@@ -75,6 +76,22 @@ def investigate_advertisement(request: InvestigationRequest, stream: bool = Fals
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/api/media/image", response_model=ImagePreview, dependencies=auth)
+async def read_image(file: UploadFile = File()):
+    try:
+        content = await file.read(inputs.MAX_BYTES + 1)
+    finally:
+        await file.close()
+    if len(content) > inputs.MAX_BYTES:
+        raise HTTPException(413, "Image exceeds 8 MiB.")
+    try:
+        return await run_in_threadpool(image_preview, content)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(503, str(error)) from error
 
 
 @app.get("/api/models/status", dependencies=auth)

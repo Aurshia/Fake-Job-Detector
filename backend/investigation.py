@@ -4,7 +4,7 @@ from collections.abc import Callable
 from time import perf_counter
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend import models
 from backend.content_risk import Assessment, assess_content
@@ -20,8 +20,23 @@ Channel = Literal["recognized_employer_domain", "recognized_recruitment_partner"
 StageState = Literal["complete", "partial"]
 
 
+class InputReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["image", "audio"]
+    original_text: str = Field(max_length=24000)
+    seconds: float = Field(ge=0, allow_inf_nan=False)
+    source_confirmed: bool = False
+
+
 class InvestigationRequest(SourceRequest):
     explain_with_ai: bool = False
+    input_review: InputReview | None = None
+
+    @model_validator(mode="after")
+    def require_media_confirmation(self):
+        if self.input_review and self.job_url and not self.input_review.source_confirmed:
+            raise ValueError("Confirm the selected media source before retrieving it.")
+        return self
 
 
 class Finding(BaseModel):
@@ -67,6 +82,8 @@ class InvestigationReport(BaseModel):
     limitations: list[str]
     model_calls: dict[str, int]
     seconds: float
+    input_review: InputReview | None = None
+    corrected_text: str | None = None
 
 
 FEE_STEP = "Pause the application. Do not send recruitment fees, banking credentials or verification codes."
@@ -270,7 +287,9 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
                       lambda result: "complete" if result.analysis_status == "complete" else "partial")
         model_calls["content"] = content.model_attempts
         source = run("source", lambda: verify_source(request.text, request.job_url, extraction=extraction,
-                                                     capture=capture.get("source")),
+                                                     capture=capture.get("source"),
+                                                     retrieve=not request.input_review or (
+                                                         request.input_review.source_confirmed and bool(request.job_url))),
                      lambda result: "partial" if (result.vacancy_status == "Verification unavailable" or
                                                    result.model_status == "unavailable") else "complete")
         channel = application_channel(source)
@@ -286,4 +305,5 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
                                application_channel=channel, explanation=explanation, stages=stages,
                                partial=any(stage.state == "partial" for stage in stages.values()),
                                model_calls=model_calls, limitations=limitations,
-                               seconds=round(perf_counter() - started, 3))
+                               seconds=round(perf_counter() - started, 3), input_review=request.input_review,
+                               corrected_text=request.text if request.input_review else None)

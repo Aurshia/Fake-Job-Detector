@@ -17,7 +17,7 @@ MAX_PAGES = 8
 MAX_PIXELS = 12_000_000
 
 
-def ocr_status() -> dict:
+def ocr_status(required=("eng", "urd")) -> dict:
     executable = os.getenv("TESSERACT_CMD") or shutil.which("tesseract")
     if not executable:
         for directory in (Path(__file__).resolve().parents[1] / ".venv",
@@ -39,7 +39,7 @@ def ocr_status() -> dict:
     languages = [line for line in map(str.strip, result.stdout.splitlines())
                  if re.fullmatch(r"[A-Za-z0-9_/]+", line)]
     pytesseract.pytesseract.tesseract_cmd = executable
-    return {"state": "ready" if {"eng", "urd"}.issubset(languages) else "incomplete",
+    return {"state": "ready" if set(required).issubset(languages) else "incomplete",
             "languages": languages}
 
 

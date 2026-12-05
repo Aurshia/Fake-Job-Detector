@@ -23,4 +23,7 @@ scikit-learn
 plotly
 pytest
 psutil
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+av==18.1.1
 

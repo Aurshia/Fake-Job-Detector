@@ -169,3 +169,7 @@ The 55-scenario controlled benchmark matched 53 exact hybrid decision labels and
 
 English Tesseract OCR and OpenCV QR decoding now feed reviewed image text into the unified investigation. The 22-image benchmark recovered all three QR URLs. Playwright passed the poster, payment screenshot and unconfirmed QR workflows. All 163 automated tests passed. [Phase 6 report](PHASE_6_TEST_REPORT.md)
 
+## Phase 7 audio investigation
+
+Whisper Tiny English runs locally with CTranslate2 CPU INT8. In 17 synthetic audio cases, the worker accepted 15 recordings and rejected both unsupported inputs. Word error rate was 10.48%, critical phrase recognition was 19/21 and confirmed indicator agreement was 13/15. The live API and browser verified the authorized upload, transcript correction, timestamps and grounded fee finding. All 166 automated tests passed. [Phase 7 report](PHASE_7_TEST_REPORT.md)
+

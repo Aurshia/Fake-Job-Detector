@@ -7,6 +7,7 @@ from frontend import client
 from frontend.content_risk_view import show_content_risk
 from frontend.design import escape, text_block
 from frontend.extraction_view import show_extraction
+from frontend.media_input import show_audio_segments
 from frontend.source_view import label, row, show_sources
 
 
@@ -52,6 +53,9 @@ def show_investigation(report):
             st.html(text_block(review["original_text"]))
             st.caption("Text investigated")
             st.html(text_block(report["corrected_text"]))
+            if review.get("segments"):
+                st.caption("Timestamps for the original transcript")
+                show_audio_segments(review["segments"])
     st.html('<h3 class="js-section-title">Investigator explanation</h3>' + text_block(explanation["text"]))
     st.html('<h3 class="js-section-title">Recommended next steps</h3>')
     for step in explanation["next_steps"]:

@@ -4,7 +4,7 @@ from frontend import client, dossier
 from frontend.content_risk_view import show_content_risk
 from frontend.extraction_view import show_extraction
 from frontend.investigation_view import run_investigation, show_investigation
-from frontend.media_input import image_review, show_media_preview
+from frontend.media_input import audio_review, image_review, show_media_preview
 from frontend.source_view import show_sources
 from frontend.design import ASSETS, case_number, escape, image, note, stamp, timestamp
 
@@ -122,7 +122,7 @@ def system_health():
 def desk():
     title("Investigation desk", "Advertisement analysis",
           "Extract job details, check for risk indicators, or compare the advertisement with an official source.")
-    mode = st.segmented_control("Input mode", ["Text", "Image"], default="Text", required=True, key="desk_mode")
+    mode = st.segmented_control("Input mode", ["Text", "Image", "Audio"], default="Text", required=True, key="desk_mode")
     if st.session_state.get("active_desk_mode") != mode:
         for key in (*DESK_RESULTS, "media_signature", "media_preview", "media_corrected", "media_source",
                     "media_confirmed"):
@@ -130,6 +130,10 @@ def desk():
         st.session_state["active_desk_mode"] = mode
     if mode == "Image":
         media_desk("image", image_review())
+        system_health()
+        return
+    if mode == "Audio":
+        media_desk("audio", audio_review())
         system_health()
         return
     with st.container(key="desk"), st.form("phase1-form", border=False):
@@ -216,7 +220,7 @@ def media_desk(kind, preview):
         result = run_investigation({
             "text": corrected, "job_url": url if confirmed else None,
             "input_review": {"kind": kind, "original_text": preview["text"], "seconds": preview["seconds"],
-                             "source_confirmed": confirmed},
+                             "source_confirmed": confirmed, "segments": preview.get("segments", [])},
         })
         if result:
             st.session_state["investigation_result"] = result

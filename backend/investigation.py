@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend import models
+from backend.audio_input import AudioSegment
 from backend.content_risk import Assessment, assess_content
 from backend.diagnostics import MODEL_EVENTS
 from backend.job_extraction import ExtractionResult, extract_job
@@ -26,6 +27,17 @@ class InputReview(BaseModel):
     original_text: str = Field(max_length=24000)
     seconds: float = Field(ge=0, allow_inf_nan=False)
     source_confirmed: bool = False
+    segments: list[AudioSegment] = Field(default_factory=list, max_length=160)
+
+    @model_validator(mode="after")
+    def ground_segments(self):
+        if self.segments and self.kind != "audio":
+            raise ValueError("Only audio reviews can include transcript timestamps.")
+        for span in self.segments:
+            if (span.end <= span.start or span.end_time < span.start_time
+                    or self.original_text[span.start:span.end] != span.text):
+                raise ValueError("Transcript timestamps must reference the original extracted text.")
+        return self
 
 
 class InvestigationRequest(SourceRequest):

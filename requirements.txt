@@ -2,6 +2,7 @@ fastapi
 uvicorn
 streamlit
 httpx
+idna
 truststore
 pydantic
 python-dotenv

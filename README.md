@@ -1,6 +1,8 @@
 # JobShield
 
-JobShield analyzes potentially fraudulent job advertisements and checks available public evidence. It accepts text, screenshots, PDFs and public advertisement URLs. It separates employer existence, vacancy authenticity and recruiter authenticity. A job can remain **UNVERIFIED** even when a real company is named and the observed fraud risk is low.
+Paste an English job advertisement into **New Investigation**, optionally enter a specific public vacancy URL, and choose **Investigate Job**. JobShield combines local extraction, content risk, and official-source evidence. The report shows vacancy and recruitment-channel findings separately. The individual analysis actions remain available under **Advanced analysis**. Case Files preserves earlier reports.
+
+See the [Phase 4 investigation report](PHASE_4_TEST_REPORT.md), [extraction workflow](docs/PHASE_1_EXTRACTION.md), [content risk evaluation](PHASE_2_TEST_REPORT.md), and [official source verification report](PHASE_3_TEST_REPORT.md). The diagram and verification sections below document the earlier pipeline.
 
 ```mermaid
 flowchart LR

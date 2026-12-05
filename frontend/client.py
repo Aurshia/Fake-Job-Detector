@@ -39,8 +39,12 @@ def request(method, path, **kwargs):
 
 
 def investigate(kind, data, on_progress):
+    return streamed_report(f"/api/verify/{kind}", data, on_progress)
+
+
+def streamed_report(path, data, on_progress):
     try:
-        with httpx.stream("POST", f"{API}/api/verify/{kind}", params={"stream": "true"},
+        with httpx.stream("POST", f"{API}{path}", params={"stream": "true"},
                           json=data, **options()) as response:
             if response.is_error:
                 response.read()

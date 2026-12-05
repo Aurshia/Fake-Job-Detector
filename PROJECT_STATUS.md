@@ -116,3 +116,48 @@ After adding conservative prose extraction and making the empty citation require
 
 The rules-only EMSCAD evaluation reproduced the original held-out confusion matrix of 4,100 true negatives, 3 false positives, 210 false negatives and 1 true positive on 4,314 cases. Recall was 0.474% and fraud F1 was 0.930%. The online verification changes therefore should not be presented as stronger fraud recall on this offline dataset. The run is in `data/evaluation/accuracy-baselines/metrics.json`.
 
+## Phase 1 reset and reliable job extraction
+
+- Initialized Git and created `backup/pre-phase-1-extraction` at commit `5ed4776` before implementation. The snapshot excludes the environment file, SQLite, model caches and evaluation data.
+- The latest stored Microsoft case contained all 5,379 submitted characters in both original and analyzed text. The legacy extractor's replay sent 4,400 characters and received schema-valid JSON with null employer and job title. Missing fields were already null in the API report. The dossier displayed those nulls through its fallback labels. The job number was separated from its label by a line break. The saved paste contained neither an employer URL nor an application URL.
+- The new standalone extractor uses the installed `qwen2.5:3b-instruct` and deterministic matching. The exact Microsoft replay recovered company Microsoft as inferred, title Security Customer Experience Engineer, ID 200066477, full-time status and supporting excerpts from the duties and qualifications sections. It returned an unknown location and domain and an empty application URL list. Two model requests covered the full text with a 240-character overlap. Both responses were valid JSON. Five unsupported or miscategorized candidates were discarded, including an office schedule proposed as a location. Total time was 95.688 seconds while other local tests were also running.
+- The first 22-case live benchmark had 285/286 field matches, 64/64 expected present fields recovered, 23 model attempts and no JSON or schema failures. The long-tail case recovered metadata past the old cutoff but incorrectly included background about the team under responsibilities. A field-context check was added and tested.
+- The complete live rerun on the final code matched 286/286 fields across 22 cases, including 64/64 expected present values. It completed 23 model requests with zero JSON errors, zero schema errors and no failed cases. Median case time was 7.136 seconds. The per-field results and raw model output are in `data/evaluation/phase1-benchmark-final.json`.
+- Added the authenticated `POST /api/extract` route and an extraction view in the current Investigation Desk. A live API check with the installed model returned 401 without a key and 200 with a key. It preserved the role, company, job ID, and the complete URL with repeated query keys and fragment. The successful request took 7.148 seconds. Automated coverage confirms the extraction endpoint does not invoke legacy verification, public retrieval or storage.
+- The Streamlit agent API opened the new form. Microsoft Edge submitted a live case and rendered the expected employer, role, job ID, exact application URL and supporting quotes. The page had no horizontal overflow at 390 px.
+- `.venv/Scripts/python.exe -m pytest -q` passed 80 tests, including legacy compatibility and the new extraction tests. `git diff --check` passed.
+
+See [Phase 1 extraction](docs/PHASE_1_EXTRACTION.md) for commands and output artifacts. The original verification implementation remains in the repository. The current text workflow runs Phase 1 only.
+
+## Independent Phase 1 audit
+
+The audit passed the Phase 1 gate on 4 December 2026. After fixing six development failures, the frozen 24-ad holdout matched 312/312 fields and 76/76 expected present fields. No unsupported final fields, unexpected populated critical fields, JSON errors or schema errors were observed. Average local model call time was 12.799 seconds across 25 attempts. All 91 automated tests passed.
+
+Live HTTP tests verified authentication, response validation, exact URL preservation, the oversized metadata regression, and visible partial or failed results during an isolated Ollama outage. Edge passed the Workspace workflow with zero console errors or failed requests. Opening the Investigation Desk directly still produces two non-blocking Streamlit startup 404s before the successful connection. The environment also reports an extra leaf package dependency conflict outside the exercised extraction path.
+
+[Complete Phase 1 audit, inputs, expected and actual results](PHASE_1_TEST_REPORT.md)
+
+## Phase 2 content risk assessment
+
+The final independent Phase 1 gate passed on 4 December 2026. The 30-case extraction holdout scored 385/390 overall and 156/160 for present fields, with zero unexpected populated critical fields. The saved live browser and serial timing checks passed. Source hashes matched before Phase 2 work.
+
+The Investigation Desk now calls the local content-risk endpoint for ten indicator categories. It displays severity, certainty, detection method and exact supporting text. It keeps vacancy authenticity unverified and preserves the separate extraction action.
+
+On the frozen 35-case live holdout, the hybrid detected 17 of 19 confirmed indicators with zero false positives. Precision was 100%, recall 89.47% and F1 94.44%. The rules-only comparison had the same scores. Qwen supplied an additional fee indicator on the separate development set. It did not recover the two indirect holdout indicators. Median hybrid assessment time was 4.368 seconds.
+
+Playwright passed the three live risk cases and the original Microsoft extraction regression. The live FastAPI checks and all 118 automated tests passed. [Phase 2 report and evidence](PHASE_2_TEST_REPORT.md)
+
+## Phase 3 limited official source verification
+
+Added the authenticated `POST /api/verify-source` route and the **Check official source** action. The registry covers 13 sourced employers. The action retrieves one public URL and compares available vacancy evidence. Employer, application URL, contact email domain and vacancy findings remain separate.
+
+The initial 23-case controlled holdout scored 78/79 hybrid and 69/79 deterministic. A section-boundary fix recovered the contaminated responsibilities case. The 12-case independent follow-up scored 45/46 hybrid and 40/46 deterministic. All 12 follow-up vacancy statuses were correct. The hybrid’s mean comparison time was 5.166 seconds per follow-up case.
+
+Live retrieval matched Amazon and Unilever vacancies. Apple’s removed posting and the Meezan Bank careers homepage yielded verification unavailable. Playwright confirmed the source information rendered alongside the existing actions, and all 147 automated tests passed. [Phase 3 report and evidence](PHASE_3_TEST_REPORT.md)
+
+## Phase 4 unified investigation
+
+The Investigation Desk now offers **Investigate Job** with stage progress, decision evidence, practical next steps and a unified JSON report. The authenticated API shares one Phase 1 extraction with source verification. The existing actions are available under **Advanced analysis**.
+
+On 5 December 2026, all 33 controlled holdout assessments matched their expected labels, with zero false reassurances and zero incorrect High fraud risk assessments. The real Microsoft investigation took 178.255 seconds cold and 45.705 seconds warm. Live API, Playwright and Ollama outage checks passed, along with all 159 automated tests. Earlier frozen fixtures and reports were preserved. [Phase 4 report and evidence](PHASE_4_TEST_REPORT.md)
+

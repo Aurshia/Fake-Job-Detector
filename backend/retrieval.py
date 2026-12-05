@@ -112,7 +112,7 @@ def public_pdf_data(content):
 
 
 @lru_cache(maxsize=64)
-def cached_page(url: str, time_bucket: int):
+def cached_page(url: str, time_bucket: int, *, html_only=False):
     deadline = monotonic() + 12
     current = url
     redirects = []
@@ -122,15 +122,22 @@ def cached_page(url: str, time_bucket: int):
         for _ in range(5):
             if monotonic() > deadline:
                 raise ValueError("Webpage exceeded retrieval limits.")
-            parsed = url_parts(current)
+            if html_only:
+                from backend.source_registry import target
+                parsed, host = target(current)
+                client.cookies.clear()
+            else:
+                parsed = url_parts(current)
+                host = parsed.hostname.encode("idna").decode("ascii")
             if any(key.casefold().replace("-", "_") in {
                 "password", "passwd", "secret", "api_key", "apikey", "access_token", "auth_token", "token", "otp"
             } for key, _ in parse_qsl(parsed.query, max_num_fields=64)):
                 raise ValueError("Use a public listing URL without access credentials.")
             # Connect to the vetted address and retain the original TLS identity and Host.
-            host = parsed.hostname.encode("idna").decode("ascii")
             address = public_ip(host, parsed.port or (443 if parsed.scheme == "https" else 80))
             original = httpx.URL(current)
+            if html_only:
+                original = original.copy_with(host=host)
             pinned = original.copy_with(host=address)
             with client.stream("GET", pinned, headers={
                 "Host": original.netloc.decode("ascii"),
@@ -145,7 +152,10 @@ def cached_page(url: str, time_bucket: int):
                     continue
                 response.raise_for_status()
                 kind = response.headers.get("content-type", "").split(";")[0].lower()
-                if kind not in {"text/html", "text/plain", "application/xhtml+xml", "application/pdf"}:
+                supported = {"text/html", "text/plain", "application/xhtml+xml"}
+                if not html_only:
+                    supported.add("application/pdf")
+                if kind not in supported:
                     raise ValueError("This URL does not contain a supported webpage or PDF.")
                 content = bytearray()
                 limit = MAX_PUBLIC_PDF if kind == "application/pdf" else MAX_RESPONSE
@@ -166,6 +176,10 @@ def cached_page(url: str, time_bucket: int):
 
 def fetch(url):
     return cached_page(url, int(monotonic() // 300))
+
+
+def fetch_job_page(url):
+    return cached_page(url, int(monotonic() // 300), html_only=True)
 
 
 class SearchProvider(Protocol):

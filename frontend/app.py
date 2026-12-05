@@ -1,8 +1,10 @@
-from hashlib import sha256
-
 import streamlit as st
 
 from frontend import client, dossier
+from frontend.content_risk_view import show_content_risk
+from frontend.extraction_view import show_extraction
+from frontend.investigation_view import run_investigation, show_investigation
+from frontend.source_view import show_sources
 from frontend.design import ASSETS, case_number, escape, image, note, stamp, timestamp
 
 st.set_page_config(page_title="JobShield", page_icon=str(ASSETS / "fingerprint.svg"), layout="wide")
@@ -13,14 +15,7 @@ INPUTS = {
     "pdf": ("Inspect a document", "Extract the text from a PDF.", "document"),
     "url": ("Investigate a URL", "Retrieve a publicly accessible listing.", "lens"),
 }
-STEPS = [
-    ("advertisement", "Examine advertisement"),
-    ("employer", "Extract listing details"),
-    ("search", "Search public records"),
-    ("comparison", "Compare vacancy evidence"),
-    ("indicators", "Examine suspicious indicators"),
-    ("report", "Compile investigation report"),
-]
+DESK_RESULTS = ("phase1_result", "content_risk_result", "source_result", "investigation_result")
 
 
 @st.cache_data(ttl=15, show_spinner=False)
@@ -46,10 +41,11 @@ def title(heading, label, description=""):
             f'<h1>{escape(heading)}</h1>{details}</div>')
 
 
-def open_desk(kind="text", reassessment=None):
-    st.session_state["desk_input"] = kind
-    st.session_state["reassessment"] = reassessment
-    st.session_state["active_report"] = None
+def open_desk(reassessment=None):
+    st.session_state["phase1_text"] = reassessment["analyzed_text"] if reassessment else ""
+    st.session_state["source_job_url"] = ""
+    for key in DESK_RESULTS:
+        st.session_state.pop(key, None)
     st.switch_page(DESK)
 
 
@@ -77,8 +73,8 @@ def workspace():
     with left:
         st.html('<div class="js-hero"><p class="js-kicker js-tagline">Look beyond the listing.</p>'
                 '<h1>Not every<br>opportunity is<br><em>what it seems.</em></h1>'
-                '<p>Look beyond the advertisement. Investigate the evidence.</p></div>')
-        st.button("Start an investigation", key="workspace-start", type="primary",
+                '<p>Extract job details and check for concerning language with local AI.</p></div>')
+        st.button("Investigate Job", key="workspace-start", type="primary",
                   icon=":material/arrow_forward:", on_click=open_desk)
     with right:
         st.html(image("hero", "A magnifying glass highlights an advance fee on a job listing.", "js-hero-art"))
@@ -89,18 +85,18 @@ def workspace():
             with column, st.container(key=f"source-{kind}", gap="small"):
                 st.html(f'<div class="js-intake">{image(icon)}<h3>{label}</h3><p>{description}</p></div>')
                 st.button({"text": "Paste text", "image": "Scan image", "pdf": "Open PDF", "url": "Enter URL"}[kind],
-                          key=f"workspace-{kind}", width="stretch", on_click=open_desk, args=(kind,))
+                          key=f"workspace-{kind}", width="stretch", on_click=open_desk,
+                          disabled=kind != "text", help=None if kind == "text" else "Available in a later phase.")
     st.space("small")
     st.html('<section class="js-privacy"><h2>Your device. Your data.</h2>'
-            '<p>AI and document processing run locally. Online verification sends limited search terms '
-            'and retrieves public evidence.</p></section>')
+            '<p>The local model reads pasted text on this machine.</p></section>')
     section_title("Recent investigations")
     if not health()[0]:
         st.caption("Start the JobShield backend to open the local archive.")
         return
     records = api("GET", "/api/history", timeout=5)
     if records == []:
-        dossier.empty_archive("Choose Save to Case Files during an investigation to keep it here.")
+        dossier.empty_archive("Previously saved reports appear here.")
     elif records:
         for row in records[:3]:
             case_row(row, "recent", allow_delete=False)
@@ -114,204 +110,72 @@ def system_health():
             st.caption("Model status could not be read. Check the backend and the local API key.")
         else:
             st.text(f'Ollama · {models["llm"]} · {"Available" if models["ollama"] else "Unavailable"}')
-            embeddings = models.get("embeddings_cached")
-            cache_label = {True: "Cached locally", False: "Cache incomplete"}.get(embeddings, "Cache status unavailable")
-            st.text(f'Multilingual embeddings · {cache_label}')
-            st.caption(models["embeddings"])
-            languages = models["ocr_languages"]
-            message = {
-                "missing": "Tesseract executable not found",
-                "unavailable": "Tesseract could not list its language data",
-                "incomplete": "English or Urdu language data missing",
-                "ready": "English and Urdu available",
-            }.get(models.get("ocr_status"), "Languages reported by backend")
-            st.text(f'OCR · {message}')
-            st.caption(f'Detected packs · {", ".join(languages) if languages else "None"}')
-            if not {"eng", "urd"}.issubset(languages):
-                st.caption("On Windows, install Tesseract, set TESSERACT_CMD in .env if needed, and check "
-                           "tesseract --list-langs for eng and urd. See Windows setup in README.md.")
         if st.button("Refresh local status", key="refresh-health"):
             health.clear()
             st.rerun()
 
 
-def preview_upload(upload, kind):
-    payload = upload.getvalue()
-    digest = sha256(payload).hexdigest()
-    if kind == "image":
-        st.image(payload, alt="Uploaded job poster preview", width=420)
-    if st.button("Extract advertisement text", icon=":material/document_scanner:", key=f"extract-{kind}"):
-        with st.spinner("Reading the document locally"):
-            result = api("POST", f"/api/preview/{kind}", files={"file": (upload.name, payload)})
-        if result is not None:
-            st.session_state["ad_preview"] = (digest, result)
-            st.session_state[f"correct-{digest}"] = result["text"]
-    cached = st.session_state.get("ad_preview")
-    if not cached or cached[0] != digest:
-        return None, ""
-    preview = cached[1]
-    for warning in preview["warnings"]:
-        st.warning(warning)
-    original = preview["text"]
-    edit_key = f"correct-{digest}"
-    if edit_key not in st.session_state:
-        st.session_state[edit_key] = original
-    corrected = st.text_area("Review and edit extracted text", max_chars=24000, height=206, key=edit_key)
-    return original, corrected
-
-
-def advertisement_input(kind, reassessment):
-    original = None
-    if kind == "text":
-        seed = reassessment["analyzed_text"] if reassessment else ""
-        original = reassessment["original_text"] if reassessment else None
-        version = reassessment["id"] if reassessment else "draft"
-        text = st.text_area("Advertisement text", value=seed, key=f"advertisement-{version}",
-                            height=240, max_chars=24000, placeholder="Paste the complete job listing here.")
-    elif kind == "url":
-        return None, st.text_input("Public job listing URL", max_chars=2048,
-                                   placeholder="https://example.com/careers/role", key="listing-url")
-    else:
-        text = ""
-        types = ["jpg", "jpeg", "png"] if kind == "image" else ["pdf"]
-        upload = st.file_uploader("Upload the advertisement", type=types, key=f"upload-{kind}")
-        if upload:
-            original, text = preview_upload(upload, kind)
-    if text.strip():
-        with st.expander("Edit employer and job title"):
-            st.caption("Enter corrections only when the listing needs them. A copy of the original is kept in the case.")
-            employer = st.text_input("Employer name", max_chars=160, key="correct-company")
-            position = st.text_input("Job title", max_chars=160, key="correct-title")
-            if employer or position:
-                original = text if original is None else original
-                urdu = any("\u0600" <= character <= "\u06ff" for character in text)
-                labels = ("ادارہ", "عہدہ") if urdu else ("Company", "Job title")
-                corrected = [f"{label}: {value.strip()}" for label, value in zip(labels, (employer, position))
-                             if value.strip()]
-                text = "\n".join([*corrected, text])
-        st.html(note("Input language is detected during analysis. English, Urdu and Roman Urdu are supported."))
-    return original, text
-
-
-def timeline(states, *, running):
-    active = next((stage for stage, _ in STEPS if stage not in states), None) if running else None
-    rows = []
-    for index, (stage, label) in enumerate(STEPS, 1):
-        state = states.get(stage, "running" if active == stage else "pending")
-        wording = {"complete": "Completed", "skipped": "Skipped", "running": "In progress",
-                   "pending": "Waiting" if running else "No update"}[state]
-        rows.append(f'<li data-state="{state}"><span class="js-step-number">{index:02}</span>'
-                    f'<span>{label}</span><b>{wording}</b></li>')
-    scanner = '<div class="js-scanner" aria-hidden="true"></div>' if running else ""
-    return '<ol class="js-steps">' + "".join(rows) + '</ol>' + scanner
-
-
-def submit(kind, text, original, settings, notes, supporting):
-    states = {}
-    with st.status("Investigation in progress", expanded=True) as status:
-        if supporting:
-            st.caption("Extracting the supporting file locally.")
-            file_kind = "pdf" if supporting.name.lower().endswith(".pdf") else "image"
-            preview = api("POST", f"/api/preview/{file_kind}",
-                          files={"file": (supporting.name, supporting.getvalue())})
-            if preview is None:
-                status.update(label="Supporting file could not be read", state="error")
-                return
-            for warning in preview["warnings"]:
-                st.warning(warning)
-            if preview["text"].strip():
-                notes.append(preview["text"])
-        panel = st.empty()
-        panel.html(timeline(states, running=True))
-
-        def update(stage, state):
-            states[stage] = state
-            panel.html(timeline(states, running=True))
-
-        data = settings | {"documents": notes}
-        data |= {"url": text.strip()} if kind == "url" else {"text": text, "extracted_text": original}
-        try:
-            result = client.investigate("url" if kind == "url" else "text", data, update)
-        except client.ApiError as error:
-            panel.html(timeline(states, running=False))
-            st.error(str(error))
-            status.update(label="Investigation interrupted", state="error")
-            return
-        status.update(label="Case report compiled", state="complete")
-        st.session_state["investigation_steps"] = states
-        st.session_state["active_report"] = result
-        st.rerun()
-
-
 def desk():
-    report = st.session_state.get("active_report")
-    if report:
-        with st.container(horizontal=True):
-            if st.button("Back to investigation desk", key="back-to-desk", icon=":material/arrow_back:"):
-                st.session_state["active_report"] = None
-                st.rerun()
-            st.button("Reassess with supporting evidence", key="reassess-result", on_click=open_desk,
-                      args=("text", report))
-        with st.expander("Processing timeline"):
-            states = st.session_state.get("investigation_steps", {})
-            st.html(timeline(states, running=False))
-            if not states:
-                st.caption("This backend returned a report without individual stage events.")
-        dossier.view(report)
-        return
-
-    reassessment = st.session_state.get("reassessment")
-    title("Investigation desk", f'Reassessment · {case_number(reassessment["id"])}' if reassessment else "New case",
-          "Submit a listing, then choose how JobShield should investigate it.")
-    if reassessment and st.button("Clear reassessment", key="clear-reassessment", on_click=open_desk):
-        return
-    if "desk_input" in st.session_state:
-        st.session_state["input-kind"] = st.session_state.pop("desk_input")
-    if "input-kind" not in st.session_state:
-        st.session_state["input-kind"] = "text"
-    kind = st.segmented_control("Advertisement source", list(INPUTS), key="input-kind", wrap=True,
-                                format_func=lambda value: INPUTS[value][0], required=True, width="stretch")
-    with st.container(key="desk"):
+    title("Investigation desk", "Advertisement analysis",
+          "Extract job details, check for risk indicators, or compare the advertisement with an official source.")
+    with st.container(key="desk"), st.form("phase1-form", border=False):
         left, right = st.columns([1.35, 1], gap="large")
         with left:
             section_title("Advertisement")
-            original, text = advertisement_input(kind, reassessment)
-            with st.expander("Supporting documents"):
-                notes = st.text_area("Supporting document text", max_chars=24000, key="supporting-text")
-                supporting = st.file_uploader("Supporting image or PDF", type=["jpg", "jpeg", "png", "pdf"],
-                                              key="supporting-file")
+            text = st.text_area("Advertisement text", key="phase1_text", height=280, max_chars=24000,
+                                placeholder="Paste the complete job listing here.")
         with right, st.container(key="settings"):
-            section_title("Investigation settings")
-            if kind == "url":
-                mode = "online"
-                st.html(note("A URL investigation requires online access to retrieve the listing."))
-            else:
-                mode = st.segmented_control("Verification mode", ["offline", "online"], default="offline",
-                                            format_func=lambda x: {"offline": "Offline analysis", "online": "Online verification"}[x],
-                                            key="desk-mode", required=True)
-            urls = []
-            if mode == "online":
-                st.html(note("Search sends company and vacancy terms to public services. Documents stay local."))
-                extra = st.text_area("Supporting public URLs, one per line", max_chars=10000, key="supporting-urls")
-                urls = [line.strip() for line in extra.splitlines() if line.strip()]
-                if len(urls) > 5:
-                    st.warning("Provide at most five supporting URLs.")
-            else:
-                st.html(note("Analyze local risk indicators. No public evidence is collected."))
-            language = st.selectbox("Report language", ["en", "ur"], key="report-language",
-                                    format_func=lambda x: "English" if x == "en" else "اردو")
-            save = st.checkbox("Save to Case Files", key="save-report")
-            with st.expander("Developer options"):
-                diagnostics = st.toggle("Include diagnostic trace", key="case-diagnostics",
-                                        help="Record redacted search, retrieval and local model details.")
-            if st.button("Start investigation", type="primary", icon=":material/arrow_forward:",
-                         width="stretch", disabled=not text.strip() or len(urls) > 5, key="submit-case"):
-                if kind != "url" and len(text) > 24000:
-                    st.error("Edited advertisement text must fit within 24,000 characters.")
-                else:
-                    settings = {"mode": mode, "language": language, "save": save,
-                                "source_urls": urls, "diagnostics": diagnostics}
-                    submit(kind, text, original, settings, [notes] if notes.strip() else [], supporting)
+            section_title("Analyze advertisement")
+            st.html(note("Check job details, warning signs, and available official evidence."))
+            job_url = st.text_input("Public job URL (optional)", key="source_job_url", max_chars=2048,
+                                    help="Source verification retrieves this URL or the single application URL in the text.")
+            unified = st.form_submit_button("Investigate Job", type="primary",
+                                            icon=":material/arrow_forward:", width="stretch")
+            with st.expander("Advanced analysis"):
+                explanation_ai = st.checkbox("Use local model to prioritize the explanation", value=False,
+                                             help="Adds a model call to order the validated findings.")
+                submitted = st.form_submit_button("Extract job information", width="stretch")
+                assess = st.form_submit_button("Check content risk", width="stretch")
+                verify = st.form_submit_button("Check official source", width="stretch")
+    if unified or submitted or assess or verify:
+        if st.session_state.get("analyzed_ad") != text:
+            for key in DESK_RESULTS:
+                st.session_state.pop(key, None)
+            st.session_state["analyzed_ad"] = text
+        if st.session_state.get("analyzed_source_url") != job_url.strip():
+            st.session_state.pop("source_result", None)
+            st.session_state.pop("investigation_result", None)
+            st.session_state["analyzed_source_url"] = job_url.strip()
+        body = {"text": text}
+        if unified:
+            key, route = "investigation_result", None
+            body.update(job_url=job_url or None, explain_with_ai=explanation_ai)
+        elif verify:
+            key, route = "source_result", "/api/verify-source"
+            body["job_url"] = job_url or None
+        elif submitted:
+            key, route = "phase1_result", "/api/extract"
+        else:
+            key, route = "content_risk_result", "/api/assess-content"
+        st.session_state.pop(key, None)
+        if not text.strip():
+            st.error("Paste the text of a job advertisement.")
+        elif unified:
+            if result := run_investigation(body):
+                st.session_state[key] = result
+        else:
+            with st.spinner("Checking the public source" if verify else "Reading the advertisement locally", show_time=True):
+                result = api("POST", route, json=body)
+            if result is not None:
+                st.session_state[key] = result
+    if result := st.session_state.get("investigation_result"):
+        show_investigation(result)
+    if result := st.session_state.get("phase1_result"):
+        show_extraction(result)
+    if result := st.session_state.get("content_risk_result"):
+        show_content_risk(result)
+    if result := st.session_state.get("source_result"):
+        show_sources(result)
     system_health()
 
 
@@ -349,8 +213,8 @@ def archive():
             st.rerun()
         report = api("GET", f"/api/reports/{opened}")
         if report:
-            st.button("Reassess with supporting evidence", key="reassess-archive", on_click=open_desk,
-                      args=("text", report))
+            st.button("Extract details from this advertisement", key="reassess-archive", on_click=open_desk,
+                      args=(report,))
             dossier.view(report)
         return
     title("Case Files", "Local archive", "Look up investigations saved on this device.")
@@ -358,8 +222,8 @@ def archive():
     if records is None:
         return
     if not records:
-        dossier.empty_archive("Cases you choose to save will appear in this archive.")
-        st.button("Start an investigation", key="archive-start", on_click=open_desk, type="primary")
+        dossier.empty_archive("Previously saved reports appear here.")
+        st.button("Extract job information", key="archive-start", on_click=open_desk, type="primary")
         return
     left, right = st.columns([1.4, 1])
     with left:
@@ -377,32 +241,25 @@ def archive():
 
 
 def methodology():
-    title("Methodology", "How an investigation works",
-          "JobShield combines local analysis, public evidence when available, and explicit uncertainty.")
-    flow = [("Advertisement", "scan"), ("Local AI", "document"), ("Public evidence", "evidence"),
-            ("Comparison", "lens"), ("Investigation report", "completed")]
-    st.html('<ol class="js-flow" aria-label="Investigation flow">' + "".join(
+    title("Methodology", "Local text analysis",
+          "JobShield extracts job details and checks the advertisement for concerning language.")
+    flow = [("Pasted advertisement", "document"), ("Local patterns", "scan"), ("Ollama extraction", "lens"),
+            ("Source text check", "evidence"), ("Structured result", "completed")]
+    st.html('<ol class="js-flow" aria-label="Extraction flow">' + "".join(
         f'<li>{image(icon)}<span class="js-mono">{"START" if index == 0 else "→"}</span>{label}</li>'
         for index, (label, icon) in enumerate(flow)) + '</ol>')
     left, right = st.columns([1.1, 1], gap="large")
     with left:
-        section_title("Inside the local pipeline")
-        for name, explanation in [
-            ("OCR", "Tesseract extracts text from images, with English and Urdu language packs. A text-based PDF can be read directly."),
-            ("Pretrained language model", "Qwen 2.5 3B extracts fields and can write the investigator’s conclusion. Ollama serves it through a local API."),
-            ("Multilingual embeddings", "MiniLM compares listing text with retrieved sources. Similar wording suggests relevance and still requires independent corroboration."),
-            ("Retrieval-augmented generation", "Online mode retrieves public evidence first. Selected excerpts and evidence identifiers give the model context for its conclusion."),
-        ]:
-            st.markdown(f"**{name}**\n\n{explanation}")
+        section_title("Local extraction")
+        st.write("Patterns capture contacts, job IDs, and application URLs. Qwen reads the wording around "
+                 "the employer, title, location, responsibilities, and qualifications.")
     with right:
-        section_title("How findings become a verdict")
-        for name, explanation in [
-            ("Fraud detection rules", "Weighted indicators record observable risk signals such as an advance fee or a lookalike domain."),
-            ("Evidence-based classification", "Company identity, vacancy authenticity and recruiter authenticity are evaluated separately."),
-            ("Abstention and uncertainty", "If evidence cannot establish authenticity, the vacancy can remain unverified. Missing evidence does not raise the risk index."),
-            ("Human review", "Use the recommended next steps or reassess with documents and public URLs. Submitted material is not automatically authenticated."),
-        ]:
-            st.markdown(f"**{name}**\n\n{explanation}")
+        section_title("Supporting text")
+        st.write("Every returned value points to a quote. JobShield labels inferred values and leaves missing "
+                 "information empty. Extraction does not establish if a listing is authentic.")
+    section_title("Content risk")
+    st.write("Python rules and the local model look for recruitment risk indicators. Each visible indicator "
+             "includes wording from the advertisement. Vacancy authenticity remains unverified.")
     system_health()
 
 

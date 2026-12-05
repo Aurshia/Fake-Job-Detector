@@ -4,7 +4,7 @@ from threading import Lock
 from time import perf_counter
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from backend.diagnostics import model_event
 
@@ -20,7 +20,7 @@ UNTRUSTED = (
 )
 
 
-def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_MODEL):
+def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_MODEL, response_log=None):
     with LLM_LOCK, httpx.Client(base_url=OLLAMA_URL, trust_env=False, timeout=90) as client:
         for attempt in range(2):
             start = perf_counter()
@@ -37,14 +37,26 @@ def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_
                 })
                 response.raise_for_status()
                 payload = response.json()
+                content = payload["message"]["content"]
+                if response_log is not None:
+                    response_log.append({
+                        "model": payload.get("model", model), "attempt": attempt + 1,
+                        "content": content, "done_reason": payload.get("done_reason"),
+                        "input_chars": len(data.get("advertisement", "")),
+                        "prompt_tokens": payload.get("prompt_eval_count"), "output_tokens": payload.get("eval_count"),
+                        "seconds": round(perf_counter()-start, 3),
+                    })
                 if payload.get("done_reason") == "length":
                     model_event(schema, attempt + 1, "rejected", seconds=perf_counter()-start,
                                 reason="output token limit", output_tokens=payload.get("eval_count"))
                     continue
-                parsed = schema.model_validate_json(payload["message"]["content"])
+                parsed = schema.model_validate_json(content)
                 model_event(schema, attempt + 1, "valid", seconds=perf_counter()-start,
                             output_tokens=payload.get("eval_count"))
                 return parsed
+            except ValidationError as error:
+                reason = "invalid JSON" if any(item["type"] == "json_invalid" for item in error.errors()) else "schema validation failed"
+                model_event(schema, attempt + 1, "failed", seconds=perf_counter()-start, reason=reason)
             except (httpx.HTTPError, KeyError, ValueError, TypeError) as error:
                 model_event(schema, attempt + 1, "failed", seconds=perf_counter()-start, reason=type(error).__name__)
                 if isinstance(error, (httpx.ConnectError, httpx.TimeoutException)):

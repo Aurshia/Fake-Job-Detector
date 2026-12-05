@@ -1,0 +1,293 @@
+[
+  {
+    "name": "Microsoft Corporation",
+    "aliases": [
+      "Microsoft"
+    ],
+    "website_domains": [
+      "microsoft.com",
+      "www.microsoft.com"
+    ],
+    "careers_domains": [
+      "careers.microsoft.com",
+      "apply.careers.microsoft.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.microsoft.com/en-us",
+      "https://careers.microsoft.com/v2/global/en/home.html"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Google LLC",
+    "aliases": [
+      "Google"
+    ],
+    "website_domains": [
+      "google.com",
+      "www.google.com",
+      "about.google"
+    ],
+    "careers_domains": [
+      "careers.google.com",
+      "www.google.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.google.com/about/careers/applications/"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Apple Inc.",
+    "aliases": [
+      "Apple"
+    ],
+    "website_domains": [
+      "apple.com",
+      "www.apple.com"
+    ],
+    "careers_domains": [
+      "jobs.apple.com",
+      "www.apple.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.apple.com/careers/us/",
+      "https://jobs.apple.com/"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Amazon.com, Inc.",
+    "aliases": [
+      "Amazon",
+      "Amazon.com",
+      "Amazon.com Inc",
+      "Amazon.com Services LLC"
+    ],
+    "website_domains": [
+      "amazon.com",
+      "www.amazon.com",
+      "aboutamazon.com",
+      "www.aboutamazon.com"
+    ],
+    "careers_domains": [
+      "amazon.jobs",
+      "www.amazon.jobs"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.amazon.com/",
+      "https://www.aboutamazon.com/",
+      "https://www.amazon.jobs/en/",
+      "https://www.amazon.jobs/en/jobs/10583973/software-development-engineer"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "International Business Machines Corporation",
+    "aliases": [
+      "IBM",
+      "IBM Corporation"
+    ],
+    "website_domains": [
+      "ibm.com",
+      "www.ibm.com"
+    ],
+    "careers_domains": [
+      "www.ibm.com",
+      "careers.ibm.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.ibm.com/careers"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Cloudflare, Inc.",
+    "aliases": [
+      "Cloudflare"
+    ],
+    "website_domains": [
+      "cloudflare.com",
+      "www.cloudflare.com"
+    ],
+    "careers_domains": [
+      "www.cloudflare.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.cloudflare.com/careers/",
+      "https://www.cloudflare.com/careers/jobs/"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Datadog, Inc.",
+    "aliases": [
+      "Datadog"
+    ],
+    "website_domains": [
+      "datadoghq.com",
+      "www.datadoghq.com"
+    ],
+    "careers_domains": [
+      "careers.datadoghq.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.datadoghq.com/",
+      "https://www.datadoghq.com/careers/"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Engro Corporation Limited",
+    "aliases": [
+      "Engro",
+      "Engro Corporation",
+      "Engro Corp"
+    ],
+    "website_domains": [
+      "engro.com",
+      "www.engro.com"
+    ],
+    "careers_domains": [
+      "www.engro.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.engro.com/ur/join-us"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Habib Bank Limited",
+    "aliases": [
+      "HBL",
+      "Habib Bank"
+    ],
+    "website_domains": [
+      "hbl.com",
+      "www.hbl.com"
+    ],
+    "careers_domains": [],
+    "partners": [],
+    "sources": [
+      "https://www.hbl.com/assets/documents/HBL_Annual_Report_2025.pdf#page=6"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "Corporate domain confirmed by the annual report. Careers host and recruitment partners unavailable for this registry."
+  },
+  {
+    "name": "Systems Limited",
+    "aliases": [
+      "Systems Ltd"
+    ],
+    "website_domains": [
+      "systemsltd.com",
+      "www.systemsltd.com"
+    ],
+    "careers_domains": [
+      "www.systemsltd.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.systemsltd.com/",
+      "https://www.systemsltd.com/careers"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Unilever PLC",
+    "aliases": [
+      "Unilever",
+      "Unilever Pakistan"
+    ],
+    "website_domains": [
+      "unilever.com",
+      "www.unilever.com",
+      "unilever.pk",
+      "www.unilever.pk"
+    ],
+    "careers_domains": [
+      "careers.unilever.com"
+    ],
+    "partners": [
+      {
+        "provider": "Workday",
+        "host": "unilever.wd3.myworkdayjobs.com",
+        "path_prefix": "/Unilever_Experienced_Professionals",
+        "scope": "Employer-linked experienced professionals tenant; linked from Talent Community",
+        "source": "https://careers.unilever.com/en/pakistan"
+      }
+    ],
+    "sources": [
+      "https://www.unilever.com/",
+      "https://www.unilever.pk/careers/",
+      "https://careers.unilever.com/en/pakistan"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "Only the documented tenant and path are recognized. Partner email domains are unavailable."
+  },
+  {
+    "name": "Nestlé S.A.",
+    "aliases": [
+      "Nestlé",
+      "Nestle",
+      "Nestlé Pakistan",
+      "Nestle Pakistan",
+      "Nestlé Pakistan Limited",
+      "Nestle Pakistan Limited"
+    ],
+    "website_domains": [
+      "nestle.com",
+      "www.nestle.com",
+      "nestle.pk",
+      "www.nestle.pk"
+    ],
+    "careers_domains": [
+      "www.nestle.com",
+      "www.nestle.pk"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.nestle.com/jobs",
+      "https://www.nestle.pk/jobs"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  },
+  {
+    "name": "Meezan Bank Limited",
+    "aliases": [
+      "Meezan Bank",
+      "Meezan"
+    ],
+    "website_domains": [
+      "meezanbank.com",
+      "www.meezanbank.com"
+    ],
+    "careers_domains": [
+      "www.meezanbank.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.meezanbank.com/careers"
+    ],
+    "verified_on": "2026-12-04",
+    "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."
+  }
+]

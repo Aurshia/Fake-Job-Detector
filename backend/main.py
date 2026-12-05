@@ -13,8 +13,12 @@ from starlette.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from backend import inputs, models, pipeline, retrieval, storage
+from backend.content_risk import Assessment, assess_content
 from backend.extraction import normalize_url
+from backend.investigation import InvestigationReport, InvestigationRequest, investigate
+from backend.job_extraction import ExtractionRequest, ExtractionResult, extract_job
 from backend.schemas import Options, Report, TextRequest, URLRequest
+from backend.source_verification import SourceRequest, SourceResult, verify_source
 
 load_dotenv()
 app = FastAPI(title="JobShield", version="0.1.0")
@@ -44,6 +48,28 @@ def authenticate(x_api_key: Annotated[str | None, Header()] = None):
 
 
 auth = [Depends(authenticate)]
+
+
+@app.post("/api/extract", response_model=ExtractionResult, dependencies=auth)
+def extract_advertisement(request: ExtractionRequest):
+    return extract_job(request.text)
+
+
+@app.post("/api/assess-content", response_model=Assessment, dependencies=auth)
+def assess_advertisement(request: ExtractionRequest):
+    return assess_content(request.text)
+
+
+@app.post("/api/verify-source", response_model=SourceResult, dependencies=auth)
+def verify_advertisement_source(request: SourceRequest):
+    return verify_source(request.text, request.job_url)
+
+
+@app.post("/api/investigate", response_model=InvestigationReport, dependencies=auth)
+def investigate_advertisement(request: InvestigationRequest, stream: bool = False):
+    if stream:
+        return event_stream(lambda progress: investigate(request, progress=progress))
+    return investigate(request)
 
 
 @app.get("/api/health")

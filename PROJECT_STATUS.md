@@ -161,3 +161,7 @@ The Investigation Desk now offers **Investigate Job** with stage progress, decis
 
 On 5 December 2026, all 33 controlled holdout assessments matched their expected labels, with zero false reassurances and zero incorrect High fraud risk assessments. The real Microsoft investigation took 178.255 seconds cold and 45.705 seconds warm. Live API, Playwright and Ollama outage checks passed, along with all 159 automated tests. Earlier frozen fixtures and reports were preserved. [Phase 4 report and evidence](PHASE_4_TEST_REPORT.md)
 
+## Phase 5 text-system evaluation
+
+The 55-scenario controlled benchmark matched 53 exact hybrid decision labels and passed all 705 hybrid evidence checks. Zero false reassurances and incorrect high-risk outcomes were observed. Both decision differences were abstentions. The hybrid recovered two source conflicts missed by deterministic comparison. Mean hybrid time was 20.734 seconds and sampled Ollama working set peaked at 2,279 MiB. The 159-test regression suite passed. [Phase 5 report](PHASE_5_TEST_REPORT.md)
+

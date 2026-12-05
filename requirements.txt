@@ -22,4 +22,5 @@ numpy
 scikit-learn
 plotly
 pytest
+psutil
 

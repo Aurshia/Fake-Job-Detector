@@ -16,7 +16,7 @@ from backend.source_verification import AUTHORIZED, SourceRequest, SourceResult,
 from backend.spoken_report import sign_narration
 
 Overall = Literal["Verified vacancy — low observed risk", "High fraud risk", "Suspicious", "Unverified",
-                  "Insufficient information"]
+                  "Insufficient information", "Supported by public evidence"]
 Channel = Literal["recognized_employer_domain", "recognized_recruitment_partner", "conflicting", "unverified",
                   "missing"]
 StageState = Literal["complete", "partial"]
@@ -237,6 +237,13 @@ def decide(extraction, content, source, channel):
         record("recognized_channel", "The advertisement uses a recognized application domain.",
                "/application_channel", "/source/application_urls")
         assessment, rule = "Verified vacancy — low observed risk", "matched_vacancy_and_completed_low_risk_checks"
+    elif (source.discovery_enabled and vacancy == "Official vacancy matched"
+          and content.content_risk == "Low observed risk" and channel == "missing"
+          and source.employer_domain.status == "official" and not email_uncertain and not incomplete_model
+          and not uncertain and not unresolved):
+        record("public_support", "An official vacancy matches, but no advertised application link was provided. Recruiter and advertisement authenticity remain unverified.",
+               "/source/vacancy_status", "/application_channel", "/source/page/final_url")
+        assessment, rule = "Supported by public evidence", "official_vacancy_without_advertised_channel"
     else:
         assessment, rule = "Unverified", "insufficient_corroboration_for_verification"
     return Decision(assessment=assessment, rule=rule, findings=findings)
@@ -326,6 +333,7 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
         model_calls["content"] = content.model_attempts
         source = run("source", lambda: verify_source(request.text, request.job_url, extraction=extraction,
                                                      capture=capture.get("source"),
+                                                     discover_sources=request.discover_sources and not request.input_review,
                                                      retrieve=not request.input_review or (
                                                          request.input_review.source_confirmed and bool(request.job_url))),
                      lambda result: "partial" if (result.vacancy_status == "Verification unavailable" or

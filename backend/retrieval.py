@@ -82,7 +82,7 @@ def page_data(content: bytes, encoding: str | None):
                     for record in [node, *(graph[:32] if isinstance(graph, list) else [])]:
                         if isinstance(record, dict):
                             schema.append({key: value for key, value in record.items()
-                                           if key not in {"linked_pages", "redirect_chain", "page_description"}})
+                                           if key not in {"linked_pages", "redirect_chain", "page_description", "ats_visible"}})
         except (ValueError, RecursionError):
             continue
     footer = soup.find("footer")
@@ -94,6 +94,11 @@ def page_data(content: bytes, encoding: str | None):
         schema.append({"page_description": description["content"][:500]})
     schema.append({"linked_pages": [(anchor.get("href"), anchor.get_text(" ", strip=True)[:180])
                                    for anchor in body.find_all("a", href=True, limit=150)]})
+    # Only DOM-derived hints, separated from untrusted JSON-LD keys above.
+    schema.append({"ats_visible": {
+        "headings": [tag.get_text(" ", strip=True)[:240] for tag in body.select("h1")[:4]],
+        "locations": [tag.get_text(" ", strip=True)[:160] for tag in body.select(".location, .job__location, [data-testid=job-location]")[:8]],
+    }})
     excerpt = (body.get_text("\n", strip=True)[:23300] + "\n" + contact).strip()
     publication = published.get("content") if published else None
     return title, publication[:80] if isinstance(publication, str) else None, excerpt, schema

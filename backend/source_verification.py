@@ -9,6 +9,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend import models, retrieval
+from backend.public_discovery import discover
 from backend.job_extraction import ExtractionRequest, JobInformation, extract_job
 from backend.source_registry import Company, DomainCheck, EmailCheck, check_domain, check_email, company_for, words
 from backend.vacancy_page import FIELDS, SECTION_FIELDS, VacancyPage, clean_untrusted, parse_page, sections_for
@@ -37,6 +38,7 @@ CHANNELS = re.compile(r"\b(?:email|e-mail|portal|whatsapp|telegram|website|form)
 
 class SourceRequest(ExtractionRequest):
     job_url: str | None = Field(default=None, max_length=2048)
+    discover_sources: bool = False
 
 
 class Comparison(BaseModel):
@@ -78,6 +80,9 @@ class SourceResult(BaseModel):
     retrieval_seconds: float
     comparison_seconds: float
     seconds: float
+    discovery_enabled: bool = False
+    discovery_queries: int = 0
+    discovery_attempts: list[dict] = Field(default_factory=list)
 
 
 def url_selection(job, explicit):
@@ -221,7 +226,7 @@ def status_for(page, selected, company, comparisons, limitations, unreachable):
     return "Unverified"
 
 
-def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True):
+def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True, discover_sources=False):
     start = perf_counter()
     extraction_start = start
     extraction = extraction if extraction is not None else extract_job(text)
@@ -239,14 +244,34 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
     page = unreachable = None
     if not retrieve:
         limitations.append("Public retrieval requires confirmation for this media input.")
-    elif not selected:
+    elif not selected and not discover_sources:
         limitations.append("Supply a specific public job URL to retrieve the vacancy."
                            if len(links) < 2 else "Multiple application URLs were found. Select one URL to retrieve.")
-    elif selected.status == "invalid":
+    elif selected and selected.status == "invalid":
         unreachable = "The supplied URL is invalid or uses an unsupported protocol or port."
     retrieval_started = perf_counter()
     if selected and not unreachable and retrieve:
         page, unreachable = reach_page(chosen)
+    discovery = None
+    if retrieve and discover_sources and not chosen:
+        def matched(candidate, url):
+            comparisons = list(deterministic(job, text, candidate))
+            return status_for(candidate, check_domain(url, company), company, comparisons, [], None) == "Official vacancy matched"
+
+        discovery = discover(job, company, sanitize=retrieval.safe_terms,
+                             search=retrieval.DDGSSearch().search,
+                             authorize=lambda url, record: check_domain(url, record).status,
+                             fetch=reach_page, official_match=matched)
+        if discovery.url:
+            chosen, page = discovery.url, discovery.page
+            selected = check_domain(chosen, company)
+            limitations.append("An independently searched candidate was retrieved; it is not an advertised application link.")
+            if discovery.public_lead:
+                limitations.append("A possible matching public ATS listing was found, but independent employer provenance is missing. This is not an official verification.")
+        elif discovery.queries:
+            limitations.append("Bounded public search found no single sufficiently corroborated vacancy. Missing results are not evidence of fraud.")
+        else:
+            limitations.append("Public search needs a usable employer and job title. Supply a specific official job URL.")
     retrieval_seconds = perf_counter() - retrieval_started
     if unreachable:
         limitations.append(unreachable)
@@ -275,4 +300,7 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
         extraction_status=extraction.status, model_status=model_status, model_rejections=rejections,
         extraction_seconds=round(extraction_seconds, 3), retrieval_seconds=round(retrieval_seconds, 3),
         comparison_seconds=round(perf_counter() - comparison_started, 3), seconds=round(perf_counter() - start, 3),
+        discovery_enabled=bool(retrieve and discover_sources),
+        discovery_queries=discovery.queries if discovery else 0,
+        discovery_attempts=discovery.attempts if discovery else [],
     )

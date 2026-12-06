@@ -145,6 +145,8 @@ def desk():
             st.html(note("Check job details, warning signs, and available official evidence."))
             job_url = st.text_input("Public job URL (optional)", key="source_job_url", max_chars=2048,
                                     help="Source verification retrieves this URL or the single application URL in the text.")
+            discover_sources = st.checkbox("Search public job sources when no URL is selected", value=True,
+                                           help="Sends only extracted employer and job title to a public search provider. Local AI remains on this computer. No search for media without confirmation.")
             unified = st.form_submit_button("Investigate Job", type="primary",
                                             icon=":material/arrow_forward:", width="stretch")
             with st.expander("Advanced analysis"):
@@ -165,10 +167,11 @@ def desk():
         body = {"text": text}
         if unified:
             key, route = "investigation_result", None
-            body.update(job_url=job_url or None, explain_with_ai=explanation_ai)
+            body.update(job_url=job_url or None, explain_with_ai=explanation_ai, discover_sources=discover_sources)
         elif verify:
             key, route = "source_result", "/api/verify-source"
             body["job_url"] = job_url or None
+            body["discover_sources"] = discover_sources
         elif submitted:
             key, route = "phase1_result", "/api/extract"
         else:

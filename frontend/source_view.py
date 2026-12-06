@@ -37,6 +37,11 @@ def show_sources(result, *, export=True):
     ]
     st.html('<dl class="js-assessments js-sources">'
             + "".join(row(title, value) for title, value in summary) + "</dl>")
+    if result.get("discovery_enabled"):
+        with st.expander("Public source discovery"):
+            st.caption(f'Search queries: {result.get("discovery_queries", 0)}')
+            for attempt in result.get("discovery_attempts", []):
+                st.text(f'{attempt.get("host") or "Search"} · {label(attempt["outcome"])}')
     for limitation in result["limitations"]:
         st.caption(limitation)
     with st.expander("Domain checks"):

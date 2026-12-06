@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from backend.job_extraction import blocked_ranges
 from backend.source_registry import hostname
+from backend.greenhouse_fallback import parse_greenhouse, visible_location
 
 FIELDS = ("job_title", "company_name", "job_id", "location", "responsibilities",
           "qualifications", "application_instructions")
@@ -194,6 +195,12 @@ def parse_page(source, payload):
         return VacancyPage(**page, format="no_listing", issue="The page contains several postings and no unique vacancy could be selected.")
     original = clean_untrusted(excerpt)
     fields = labeled_fields(original)
+    if fallback := parse_greenhouse(final, title, original):
+        for field, value in fallback.items():
+            fields.setdefault(field, value)
+        hints = next((item["ats_visible"] for item in metadata if "ats_visible" in item), {})
+        if location := visible_location(hints, original, fields.get("job_title")):
+            fields.setdefault("location", location)
     if employer := ID_AND_EMPLOYER.search(original[:1800]):
         fields.setdefault("company_name", employer[1].strip())
     if match := JOB_ID.search(title):
@@ -201,7 +208,7 @@ def parse_page(source, payload):
         if before:
             fields.setdefault("job_title", before)
         fields.setdefault("job_id", match[1])
-    if fields.get("job_title") and (fields.get("job_id") or sections_for(original)):
+    if fields.get("job_title") and (fields.get("job_id") or sections_for(original) or fallback):
         location = fields.pop("location", None)
         details = re.search(r"(?im)^job details\s*\n((?:[^\n]+,[^\n]+\n){1,10})", original)
         locations = [location] if location else details[1].strip().splitlines() if details else []

@@ -65,7 +65,7 @@ def assess_advertisement(request: ExtractionRequest):
 
 @app.post("/api/verify-source", response_model=SourceResult, dependencies=auth)
 def verify_advertisement_source(request: SourceRequest):
-    return verify_source(request.text, request.job_url)
+    return verify_source(request.text, request.job_url, discover_sources=request.discover_sources)
 
 
 @app.post("/api/investigate", response_model=InvestigationReport, dependencies=auth)

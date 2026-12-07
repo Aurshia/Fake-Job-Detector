@@ -10,6 +10,8 @@ from pydantic import BaseModel, Field
 
 from backend.job_extraction import blocked_ranges
 from backend.source_registry import hostname
+from backend.public_board import parse_linkedin
+from backend.post_evidence import readable_post
 from backend.greenhouse_fallback import parse_greenhouse, visible_location
 
 FIELDS = ("job_title", "company_name", "job_id", "location", "responsibilities",
@@ -194,8 +196,13 @@ def parse_page(source, payload):
     if ambiguous:
         return VacancyPage(**page, format="no_listing", issue="The page contains several postings and no unique vacancy could be selected.")
     original = clean_untrusted(excerpt)
+    if readable_post(final, title, original):
+        # A social announcement need not have JobPosting metadata. Preserve actual text;
+        # do not infer the publisher, job ID or employer from the URL.
+        return VacancyPage(**page, format="visible_text", description=original[:10000],
+                           sections=sections_for(original), expired=bool(CLOSED.search(original[:1200])))
     fields = labeled_fields(original)
-    if fallback := parse_greenhouse(final, title, original):
+    if fallback := (parse_greenhouse(final, title, original) or parse_linkedin(final, title, original)):
         for field, value in fallback.items():
             fields.setdefault(field, value)
         hints = next((item["ats_visible"] for item in metadata if "ats_visible" in item), {})

@@ -241,6 +241,7 @@ def add_heading(text, add):
 
 
 def extract_job(text, *, capture=None):
+    from backend.search_recovery import type_title_overlap, unique_role_heading
     ExtractionRequest(text=text)
     started = perf_counter()
     blocks = blocked_ranges(text)
@@ -354,6 +355,8 @@ def extract_job(text, *, capture=None):
                     span for key in ("company_name", "job_title", "location", "employment_type")
                     if field in {"company_name", "job_title", "location", "employment_type"} and field != key
                     for span in explicit.get(key, ())
+                    if not (field == "job_title" and key == "employment_type"
+                            and type_title_overlap(value, span.value))
                 ]
                 match = next((
                     hit for hit in re.finditer(rf"(?<!\w){re.escape(value)}(?!\w)", section, re.I)
@@ -386,6 +389,11 @@ def extract_job(text, *, capture=None):
     for field in sorted(oversized):
         warnings.append(f"Ignored an oversized value for {field.replace('_', ' ')}.")
 
+    # Only recover a missing title from one exact visible heading. Never replace
+    # a model/label title, resolve conflicting titles, or invent one from a category.
+    if not explicit.get("job_title") and not semantic.get("job_title"):
+        if span := unique_role_heading(safe_text):
+            add("job_title", *span)
     chosen = {}
     selected_evidence = {}
     for field in JobInformation.model_fields:

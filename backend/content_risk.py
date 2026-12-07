@@ -9,6 +9,10 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend import models
+from backend.fraud_classifier import FraudSignal, classify
+from backend.fraud_signals import supplemental_categories
+from backend.context_signals import context_categories
+from backend.layout_signals import layout_for_split, clause_for_matching
 from backend.diagnostics import MODEL_EVENTS
 from backend.job_extraction import ExtractionRequest, blocked_ranges, chunks_for
 
@@ -24,6 +28,11 @@ class Category(StrEnum):
     EMPLOYER = "misleading_employer_claim"
     CHANNEL = "suspicious_communication"
     PURCHASE = "recruiter_purchase"
+    TRANSFER = "money_transfer"
+    CHECK_REPAYMENT = "check_repayment"
+    PARCEL_FORWARDING = "parcel_forwarding"
+    EARLY_IDENTITY = "early_identity_request"
+    DEVICE_ACCESS = "device_access"
 
 
 class Quote(BaseModel):
@@ -46,6 +55,8 @@ class Indicator(BaseModel):
 
 class Assessment(BaseModel):
     content_risk: Literal["Low observed risk", "Moderate risk", "High risk", "Insufficient information"]
+    fraud_classifier: FraudSignal | None = None
+    fraud_screening: str | None = None
     vacancy_authenticity: Literal["unverified"] = "unverified"
     indicators: list[Indicator]
     reasoning: str
@@ -82,6 +93,11 @@ DESCRIPTIONS = {
     Category.EMPLOYER: ("moderate", "The listing presents an employer affiliation alongside wording that appears to contradict that claim."),
     Category.CHANNEL: ("moderate", "The listing directs the applicant to a private channel and discourages independent contact or review."),
     Category.PURCHASE: ("high", "The listing requires applicants to buy equipment or training from the recruiter or a designated seller."),
+    Category.TRANSFER: ("high", "The listing instructs the applicant to receive and forward money for others using a personal financial account. This is a serious recruitment warning."),
+    Category.CHECK_REPAYMENT: ('high', 'The advertisement requests repayment of excess funds from a check. Verify independently before depositing or transferring anything.'),
+    Category.PARCEL_FORWARDING: ('moderate', 'The advertisement asks the applicant to receive and forward parcels through a personal residence. Independent verification is needed.'),
+    Category.EARLY_IDENTITY: ('moderate', 'The advertisement requests identity documents before the interview or offer. Confirm the recruiter and the necessity of the request independently.'),
+    Category.DEVICE_ACCESS: ('high', 'The advertisement asks for access to a personal device in a sensitive account or data context. Do not grant access before independent verification.'),
 }
 PROMPT = (
     "Assess only what the advertisement says. Return an empty list for ordinary recruitment and scam warnings. "
@@ -94,7 +110,10 @@ PROMPT = (
     "guaranteed_hiring (skip selection); unrealistic_compensation (high pay for negligible work); "
     "urgency_pressure (coercion); suspicious_application (bypass safeguards); "
     "contradictory_information (same role, conflicting terms); misleading_employer_claim (conflicting affiliation); "
-    "suspicious_communication (private channel plus restriction); recruiter_purchase (required supplier purchase)."
+    "suspicious_communication (private channel plus restriction); recruiter_purchase (required supplier purchase); "
+    "money_transfer (receiving and forwarding money for others through a personal account); "
+    "check_repayment (repayment of excess check funds); parcel_forwarding (receive and forward parcels at personal residence); "
+    "early_identity_request (identity documents required before interview or offer); device_access (personal device access involving sensitive accounts)."
 )
 
 SPLIT = re.compile(r"\r?\n+|(?<=[.!?])\s+|;\s*|(?<=[, ])\b(?:but|however)\s+", re.I)
@@ -161,7 +180,7 @@ def spans(text):
     blocked = blocked_ranges(text)
     cursor = 0
     warning_section = False
-    for end, after in [(m.start(), m.end()) for m in SPLIT.finditer(text)] + [(len(text), len(text))]:
+    for end, after in [(m.start(), m.end()) for m in SPLIT.finditer(layout_for_split(text))] + [(len(text), len(text))]:
         raw = text[cursor:end]
         content = raw.strip()
         start = cursor + len(raw) - len(raw.lstrip())
@@ -174,7 +193,7 @@ def spans(text):
             continue
         if NEW_SECTION.fullmatch(content):
             warning_section = False
-        excluded = warning_section or bool(REPORTING.search(content))
+        excluded = warning_section or bool(REPORTING.search(clause_for_matching(content)))
         if "\n\n" in boundary.replace("\r", ""):
             warning_section = False
         if not excluded and not any(start < right and start + len(content) > left for left, right in blocked):
@@ -182,6 +201,7 @@ def spans(text):
 
 
 def rule_categories(clause):
+    clause = clause_for_matching(clause)
     hits = set()
     if NEGATED.search(clause):
         return hits
@@ -202,6 +222,8 @@ def rule_categories(clause):
         hits.add(Category.APPLICATION)
     if CHANNEL.search(clause) and SECRECY.search(clause):
         hits.add(Category.CHANNEL)
+    hits.update(Category(value) for value in supplemental_categories(clause))
+    hits.update(Category(value) for value in context_categories(clause))
     return hits
 
 
@@ -243,6 +265,7 @@ def cross_field_findings(text, allowed):
 
 def contextual_category(category, clause):
     """Require category-specific wording even when the proposal is model-only."""
+    clause = clause_for_matching(clause)
     if NEGATED.search(clause):
         return False
     if category in rule_categories(clause):
@@ -357,8 +380,23 @@ def assess_content(text, *, use_llm=True, capture=None):
         risk, reason = "Insufficient information", "The available text or analysis leaves material uncertainty about content risk."
     else:
         risk, reason = "Low observed risk", "The provided text was assessed and no concrete content risk indicator was identified."
+    # Keep the uncalibrated classifier separate from evidence-backed risk and the verdict.
+    # Only run when expressly enabled and the caller requested local model analysis.
+    # Experimental classifier remains opt-in; never use its score as a verdict.
+    classifier = classify(text) if use_llm else None
+    if risk == "High risk":
+        screening = "High fraud risk — concrete warning found"
+    elif risk == "Moderate risk":
+        screening = "Suspicious — concrete warning found"
+    elif classifier and classifier.review_recommended:
+        screening = "Review recommended — experimental wording signal"
+    elif risk == "Insufficient information":
+        screening = "Insufficient information — no fraud determination"
+    else:
+        screening = "No concrete fraud warning found — not proof of authenticity"
     return Assessment(
         content_risk=risk, indicators=indicators, reasoning=reason,
+        fraud_classifier=classifier, fraud_screening=screening,
         analysis_status="partial" if failures else "complete" if use_llm else "rules_only",
         warnings=warnings, model=models.OLLAMA_MODEL, input_chars=len(text), sections=len(chunks),
         model_attempts=len(observations), model_seconds=round(model_seconds, 3) if use_llm else 0,

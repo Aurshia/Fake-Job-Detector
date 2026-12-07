@@ -37,6 +37,7 @@ class Company(BaseModel):
     website_domains: list[str]
     careers_domains: list[str]
     partners: list[Partner]
+    contact_email_domains: list[str] = Field(default_factory=list)
     sources: list[str]
     verified_on: date
     notes: str
@@ -191,6 +192,8 @@ def check_email(value, company):
         status, reason = "personal_email_provider", "The domain is a personal email provider."
     elif company and host in company.hosts:
         status, reason = "matching_official_domain", "Domain matches the registry. Sender identity remains unverified."
+    elif company and host in company.contact_email_domains:
+        status, reason = "recognized_recruitment_partner", "Employer publishes this email domain; individual sender identity is unverified."
     elif company and any(host in partner.email_domains for partner in company.partners):
         status, reason = "recognized_recruitment_partner", "Domain belongs to a documented recruitment partner."
     elif company and host and registered(host) and registered(host) not in {registered(h) for h in company.hosts}:

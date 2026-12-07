@@ -10,13 +10,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend import models, retrieval
 from backend.public_discovery import discover
+from backend.public_board import board_match, is_linkedin_job
+from backend.post_evidence import post_match, linkedin_post
 from backend.job_extraction import ExtractionRequest, JobInformation, extract_job
 from backend.source_registry import Company, DomainCheck, EmailCheck, check_domain, check_email, company_for, words
 from backend.vacancy_page import FIELDS, SECTION_FIELDS, VacancyPage, clean_untrusted, parse_page, sections_for
 
 FieldName = Literal["job_title", "company_name", "job_id", "location", "responsibilities",
                     "qualifications", "application_instructions"]
-VacancyStatus = Literal["Official vacancy matched", "Conflicting vacancy information", "Unverified", "Verification unavailable"]
+VacancyStatus = Literal["Official vacancy matched", "Conflicting vacancy information", "Unverified", "Verification unavailable", "Matching public listing found"]
 Relation = Literal["match", "conflict", "different_or_partial", "missing"]
 AUTHORIZED = {"official", "recognized_third_party"}
 PROMPT = (
@@ -226,14 +228,15 @@ def status_for(page, selected, company, comparisons, limitations, unreachable):
     return "Unverified"
 
 
-def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True, discover_sources=False):
+def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True, discover_sources=False, allow_embedded=True):
     start = perf_counter()
     extraction_start = start
     extraction = extraction if extraction is not None else extract_job(text)
     job: JobInformation = extraction.job
     extraction_seconds = perf_counter() - extraction_start
     company = company_for(job.company_name)
-    chosen = url_selection(job, job_url)
+    # Search permission never authorizes opening links extracted from media.
+    chosen = url_selection(job, job_url) if allow_embedded else (job_url.strip() if job_url and job_url.strip() else None)
     selected = check_domain(chosen, company) if chosen else None
     links = [check_domain(url, company) for url in job.application_urls]
     limitations = ["A page or email domain match cannot establish recruiter identity or sender authenticity."]
@@ -261,17 +264,20 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
         discovery = discover(job, company, sanitize=retrieval.safe_terms,
                              search=retrieval.DDGSSearch().search,
                              authorize=lambda url, record: check_domain(url, record).status,
-                             fetch=reach_page, official_match=matched)
+                             fetch=reach_page, official_match=matched,
+                             public_match=lambda candidate: board_match(job, candidate, company, text) or post_match(job, candidate, company, text))
         if discovery.url:
             chosen, page = discovery.url, discovery.page
             selected = check_domain(chosen, company)
             limitations.append("An independently searched candidate was retrieved; it is not an advertised application link.")
             if discovery.public_lead:
-                limitations.append("A possible matching public ATS listing was found, but independent employer provenance is missing. This is not an official verification.")
+                limitations.append("A possible matching public listing was found, but independent vacancy provenance is missing. This is not an official verification.")
         elif discovery.queries:
+            if not job.job_title:
+                limitations.append("The job title was not extracted. Public search used available employer/category terms; a specific vacancy cannot be confirmed from those terms alone.")
             limitations.append("Bounded public search found no single sufficiently corroborated vacancy. Missing results are not evidence of fraud.")
         else:
-            limitations.append("Public search needs a usable employer and job title. Supply a specific official job URL.")
+            limitations.append("Public search needs a usable employer name and safe search terms. Review the extracted text; a vacancy URL is optional.")
     retrieval_seconds = perf_counter() - retrieval_started
     if unreachable:
         limitations.append(unreachable)
@@ -291,6 +297,16 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
             if rejections:
                 limitations.append(f"Excluded {rejections} model findings that lacked comparable source evidence.")
     status = status_for(page, selected, company, comparisons, limitations, unreachable)
+    if (retrieve and page and chosen and is_linkedin_job(chosen) and not unreachable
+            and status == "Unverified" and board_match(job, page, company, text)
+            and not any(item.relation == "conflict" for item in comparisons)):
+        status = "Matching public listing found"
+        limitations.append("Distinctive advertisement text and employer match a public job-board listing. This is corroboration only, not employer or recruiter authentication.")
+    if (retrieve and page and chosen and linkedin_post(page.final_url) and not unreachable
+            and status == "Unverified" and post_match(job, page, company, text)
+            and not any(item.relation == "conflict" for item in comparisons)):
+        status = "Matching public listing found"
+        limitations.append("A readable public announcement contains matching employer, role and distinctive text. Its publisher and application channel are not authenticated.")
     return SourceResult(
         claimed_employer=job.company_name, registry_record=company,
         employer_domain=check_domain(job.claimed_employer_domain or (

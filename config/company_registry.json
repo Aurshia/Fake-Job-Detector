@@ -292,32 +292,127 @@
   },
   {
     "name": "National Database and Registration Authority",
-    "aliases": ["NADRA"],
-    "website_domains": ["nadra.gov.pk", "www.nadra.gov.pk"],
-    "careers_domains": ["careers.nadra.gov.pk"],
+    "aliases": [
+      "NADRA"
+    ],
+    "website_domains": [
+      "nadra.gov.pk",
+      "www.nadra.gov.pk"
+    ],
+    "careers_domains": [
+      "careers.nadra.gov.pk"
+    ],
     "partners": [],
-    "sources": ["https://www.nadra.gov.pk/", "https://careers.nadra.gov.pk/"],
+    "sources": [
+      "https://www.nadra.gov.pk/",
+      "https://careers.nadra.gov.pk/"
+    ],
     "verified_on": "2026-12-05",
     "notes": "The NADRA homepage links directly to this jobs host. Direct vacancy access can be restricted."
   },
   {
     "name": "Federal Public Service Commission",
-    "aliases": ["FPSC", "Federal Public Service Commission Pakistan"],
-    "website_domains": ["fpsc.gov.pk", "www.fpsc.gov.pk"],
-    "careers_domains": ["cp.fpsc.gov.pk", "apply.fpsc.gov.pk"],
+    "aliases": [
+      "FPSC",
+      "Federal Public Service Commission Pakistan"
+    ],
+    "website_domains": [
+      "fpsc.gov.pk",
+      "www.fpsc.gov.pk"
+    ],
+    "careers_domains": [
+      "cp.fpsc.gov.pk",
+      "apply.fpsc.gov.pk"
+    ],
     "partners": [],
-    "sources": ["https://www.fpsc.gov.pk/", "https://cp.fpsc.gov.pk/gr_one/index.php", "https://apply.fpsc.gov.pk/"],
+    "sources": [
+      "https://www.fpsc.gov.pk/",
+      "https://cp.fpsc.gov.pk/gr_one/index.php",
+      "https://apply.fpsc.gov.pk/"
+    ],
     "verified_on": "2026-12-05",
     "notes": "This is a federal recruitment authority. A hosted listing may name a separate government employer."
   },
   {
     "name": "State Bank of Pakistan",
-    "aliases": ["SBP"],
-    "website_domains": ["sbp.org.pk", "www.sbp.org.pk"],
-    "careers_domains": ["career.sbp.org.pk"],
+    "aliases": [
+      "SBP"
+    ],
+    "website_domains": [
+      "sbp.org.pk",
+      "www.sbp.org.pk"
+    ],
+    "careers_domains": [
+      "career.sbp.org.pk"
+    ],
     "partners": [],
-    "sources": ["https://www.sbp.org.pk/careers", "https://www.sbp.org.pk/careers/data-analyst-media-monitoring", "https://career.sbp.org.pk/how_to_apply"],
+    "sources": [
+      "https://www.sbp.org.pk/careers",
+      "https://www.sbp.org.pk/careers/data-analyst-media-monitoring",
+      "https://career.sbp.org.pk/how_to_apply"
+    ],
     "verified_on": "2026-12-05",
     "notes": "The official vacancy page names the application portal. Some pages may reject automated access."
+  },
+  {
+    "name": "Institute of Management Sciences Peshawar",
+    "aliases": [
+      "IMSciences",
+      "IMSciences Peshawar",
+      "IM Sciences",
+      "IM|Sciences",
+      "Institute of Management Sciences",
+      "IMSciences Alumni Office",
+      "IMSciences Alumni Association",
+      "IMSciences Alumni Office (IAA)",
+      "Career Development Center IMSciences",
+      "Career Development Center IMSciences Peshawar"
+    ],
+    "website_domains": [
+      "imsciences.edu.pk",
+      "www.imsciences.edu.pk"
+    ],
+    "careers_domains": [
+      "imsciences.edu.pk"
+    ],
+    "partners": [],
+    "sources": [
+      "https://imsciences.edu.pk/contact-us/",
+      "https://imsciences.edu.pk/careers/",
+      "https://imsciences.edu.pk/alumni-s/"
+    ],
+    "verified_on": "2026-12-06",
+    "notes": "Official institute and CDC contact confirmed; alumni association exists. Does not establish any individual vacancy, Google Form or social account."
+  },
+  {
+    "name": "Hi-Tech Lubricants Limited",
+    "aliases": [
+      "Hi-Tech Lubricants Ltd",
+      "Hi Tech Lubricants Limited",
+      "Hi-Tech Lubricants",
+      "HTL",
+      "ZIC MOTOR OIL - HI-TECH LUBRICANTS LTD",
+      "ZIC MOTOR OIL - HI-TECH LUBRICANTS LIMITED"
+    ],
+    "contact_email_domains": [
+      "masgroup.org"
+    ],
+    "website_domains": [
+      "hitechlubricants.com",
+      "www.hitechlubricants.com",
+      "zicoil.pk",
+      "www.zicoil.pk"
+    ],
+    "careers_domains": [
+      "zicoil.pk",
+      "www.hitechlubricants.com"
+    ],
+    "partners": [],
+    "sources": [
+      "https://www.hitechlubricants.com/company",
+      "https://zicoil.pk/careers/"
+    ],
+    "verified_on": "2026-12-06",
+    "notes": "Official employer and careers pages confirmed. The pages publish masgroup.org email addresses; This is an email-only relationship, not website authorization or sender authentication."
   }
 ]

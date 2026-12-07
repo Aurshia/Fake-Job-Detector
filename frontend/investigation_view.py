@@ -66,6 +66,18 @@ def show_investigation(report):
     ]
     st.html('<dl class="js-assessments js-investigation">' + "".join(row(*item) for item in summary) + "</dl>")
     st.caption(f'Investigation completed in {report["seconds"]:.1f} seconds')
+    if review := report.get("input_review"):
+        source = report["source"]
+        if not review.get("source_confirmed") and not review.get("public_search_confirmed"):
+            st.info("LOCAL ONLY: No public source search or URL retrieval was authorized. Choose Investigate online to search public sources.")
+        elif review.get("public_search_confirmed"):
+            st.caption(f'Public search: {source.get("discovery_queries", 0)} queries. Selected source: {"yes" if source.get("selected_url") else "none"}.')
+            if not source.get("discovery_queries"):
+                st.warning("No search queries were executed. Review the employer name and check the job title for OCR errors or private contact details. A URL is optional.")
+            elif not report["extraction"]["job"].get("job_title"):
+                st.warning("Search ran using available employer/category terms, but no specific role title was extracted. Review the advertisement title; a URL is optional.")
+        else:
+            st.caption("Specific public URL check; independent search was not requested.")
     listen(report)
     if report["partial"]:
         st.warning("Some checks could not finish. Review the available evidence and limitations below.")

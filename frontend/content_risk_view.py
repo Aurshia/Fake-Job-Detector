@@ -15,6 +15,11 @@ CATEGORIES = {
     "misleading_employer_claim": "Potentially misleading employer claim",
     "suspicious_communication": "Restricted communication",
     "recruiter_purchase": "Required purchase from the recruiter",
+    "money_transfer": "Personal account used to move money for others",
+    "check_repayment": "Excess check repayment request",
+    "parcel_forwarding": "Personal-address parcel forwarding",
+    "early_identity_request": "Premature identity document request",
+    "device_access": "Sensitive personal-device access",
 }
 METHODS = {"python_rule": "Python rule", "llm": "Local model", "both": "Python rule and local model"}
 CERTAINTY = {"confirmed_in_text": "Confirmed in the text", "uncertain": "Uncertain"}
@@ -27,6 +32,18 @@ def show_content_risk(result, *, standalone=True):
     st.html('<dl class="js-assessments js-content-risk">'
             f'<div class="js-assessment"><dt>Content risk</dt><dd>{escape(result["content_risk"])}</dd></div>'
             f'{vacancy}</dl>')
+    if screening := result.get("fraud_screening"):
+        st.subheader("Fraud screening")
+        st.write(screening)
+    if signal := result.get("fraud_classifier"):
+        if signal.get("status") in {"complete", "partial"}:
+            if signal.get("review_recommended"):
+                st.warning("Experimental local classifier suggests further review. It does not establish fraud.")
+            st.caption(f'Experimental wording score: {signal["score"]:.3f} · review threshold {signal["threshold"]:.2f} · {signal["windows"]} text windows · {signal["seconds"]:.2f}s. This is not a probability of fraud.')
+            if signal["status"] == "partial":
+                st.caption("Classifier coverage was partial; some text was not assessed by this component.")
+        else:
+            st.caption("Experimental classifier: " + signal["status"].replace("_", " ") + ". Existing fraud checks remain active.")
     st.caption(result["reasoning"])
     if result["analysis_status"] != "complete":
         st.warning("Some contextual checks could not run. The findings reflect the analysis that completed.")

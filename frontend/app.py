@@ -199,35 +199,35 @@ def desk():
 
 
 def media_desk(kind, preview):
+    from backend.post_evidence import media_request
     if preview is None:
         return
     show_media_preview(kind, preview)
+    st.caption("Crop screenshots to the advertisement before uploading. Review OCR, especially links, email addresses and job details. Unknown values are not guessed.")
     corrected = st.text_area("Review and correct extracted text", key="media_corrected", height=220, max_chars=24000)
     qr_urls = preview.get("qr_urls", [])
-    selected = st.selectbox("Decoded QR URL to verify", [None, *qr_urls], key="media_qr",
+    selected = st.selectbox("Decoded QR URL (optional)", [None, *qr_urls], key="media_qr",
                             format_func=lambda value: value or "No QR URL selected") if qr_urls else None
-    typed = st.text_input("Public job URL (optional)", key="media_source", max_chars=2048,
-                          help="Only the selected URL is sent for source verification after confirmation.")
+    typed = st.text_input("Public vacancy or announcement URL (optional)", key="media_source", max_chars=2048,
+                          help="Paste a public job or social announcement permalink, not an application form. Only the source button opens this URL.")
     url = typed.strip() or selected
-    # A changed upload or target needs a fresh confirmation.
-    confirmation_key = f'media_confirmed:{st.session_state.get("media_signature")}:{url}'
-    confirmed = st.checkbox("Confirm retrieval of this public URL", key=confirmation_key) if url else False
-    signature = (kind, corrected, url, confirmed)
+    signature = (kind, corrected, url)
     if st.session_state.get("media_submission") != signature:
         st.session_state.pop("investigation_result", None)
-    if st.button("Investigate Job", key="investigate_media", type="primary", disabled=not corrected.strip()):
+    st.caption("Online search sends only sanitized employer and role terms to a public search provider. Your image/audio and contact details remain local. It never automatically opens embedded links.")
+    st.caption("No URL? Click Investigate online below. A specific source URL is optional; it is only opened by the source-check button. The QR code is not proof of a vacancy.")
+    online = st.button("Investigate online — search public sources", key="investigate_media", type="primary", disabled=not corrected.strip())
+    direct = st.button("Check this public source URL", key="investigate_media_source", disabled=not corrected.strip() or not url)
+    offline = st.button("Analyze locally only (no internet)", key="investigate_media_local", disabled=not corrected.strip())
+    if online or direct or offline:
+        mode = "search" if online else "source" if direct else "local"
         st.session_state.pop("investigation_result", None)
         st.session_state["media_submission"] = signature
-        result = run_investigation({
-            "text": corrected, "job_url": url if confirmed else None,
-            "input_review": {"kind": kind, "original_text": preview["text"], "seconds": preview["seconds"],
-                             "source_confirmed": confirmed, "segments": preview.get("segments", [])},
-        })
+        result = run_investigation(media_request(kind, corrected, preview, mode, url))
         if result:
             st.session_state["investigation_result"] = result
     if result := st.session_state.get("investigation_result"):
         show_investigation(result)
-
 
 @st.dialog("Delete saved case")
 def delete_case(row):

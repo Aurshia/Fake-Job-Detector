@@ -10,6 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 import re
 
 from backend.greenhouse_fallback import comparable
+from backend.search_recovery import plan_queries
+from backend.public_board import is_linkedin_job
+from backend.post_evidence import linkedin_post
 
 AUTHORIZED = {"official", "recognized_third_party"}
 ATS_HOSTS = {"boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io",
@@ -46,22 +49,7 @@ def safe_ats(url):
 
 
 def query_plan(job, company, sanitize):
-    role = sanitize(job.job_title)
-    employer = sanitize(job.company_name)
-    if not role:
-        return []
-    # No full advertisement, salary, email, phone, raw URL or contact name sent.
-    # Avoid queries based solely on a generic title for an unknown employer.
-    if not employer and not company:
-        return []
-    hosts = getattr(company, "careers_domains", []) if company else []
-    safe_hosts = [h for h in hosts if re.fullmatch(r"[a-zA-Z0-9.-]+", h)]
-    queries = []
-    if safe_hosts:
-        queries.append(f"site:{safe_hosts[0]} {role} {employer}")
-    queries.append(f"{employer} {role} careers jobs".strip())
-    return list(dict.fromkeys(queries))[:MAX_QUERIES]
-
+    return plan_queries(job, company, sanitize, MAX_QUERIES)
 
 def identity_agrees(job, page):
     if not job.job_title or not page.job_title or comparable(job.job_title) != comparable(page.job_title):
@@ -75,7 +63,7 @@ def identity_agrees(job, page):
     return ref or location
 
 
-def discover(job, company, *, sanitize, search, authorize, fetch, official_match):
+def discover(job, company, *, sanitize, search, authorize, fetch, official_match, public_match=None):
     """Return one unambiguous official match, or a weaker ATS lead, never a verdict.
 
     Search and retrieval are bounded. Distinct matching pages are not silently
@@ -100,13 +88,13 @@ def discover(job, company, *, sanitize, search, authorize, fetch, official_match
     for url in urls:
         host = urlsplit(url).hostname
         trusted = authorize(url, company) in AUTHORIZED
-        if trusted or safe_ats(url):
+        if trusted or safe_ats(url) or (public_match is not None and (is_linkedin_job(url) or linkedin_post(url))):
             candidates.append((url, trusted))
         else:
             result.attempts.append({"host": host, "outcome": "unrecognized_source_skipped"})
     candidates.sort(key=lambda item: not item[1])
     candidates = candidates[:MAX_PAGES]
-    matches, leads = {}, {}
+    matches, leads, board_matches = {}, {}, {}
     def read(item):
         url, trusted = item
         try:
@@ -118,6 +106,8 @@ def discover(job, company, *, sanitize, search, authorize, fetch, official_match
                 if official_match(page, url):
                     return url, page, "official_match"
                 return url, page, "details_not_matched"
+            if public_match is not None and all(candidate_url(v) and (is_linkedin_job(v) or linkedin_post(v)) for v in trail) and public_match(page):
+                return url, page, "corroborating_public_listing"
             if all(candidate_url(v) and safe_ats(v) for v in trail) and identity_agrees(job, page):
                 return url, page, "unverified_public_lead"
             return url, page, "provenance_or_details_unconfirmed"
@@ -129,12 +119,20 @@ def discover(job, company, *, sanitize, search, authorize, fetch, official_match
             result.attempts.append({"host": urlsplit(url).hostname, "outcome": outcome})
             if outcome == "official_match":
                 matches[page.final_url.split("#", 1)[0]] = (url, page)
+            elif outcome == "corroborating_public_listing":
+                board_matches[page.final_url.split("#", 1)[0]] = (url, page)
             elif outcome == "unverified_public_lead":
                 leads[page.final_url.split("#", 1)[0]] = (url, page)
     if len(matches) == 1:
         result.url, result.page = next(iter(matches.values()))
     elif len(matches) > 1:
         result.attempts.append({"host": None, "outcome": "ambiguous_official_matches"})
+    elif board_matches:
+        # Multiple matching copies are corroboration, not unique official vacancies.
+        result.url, result.page = next(iter(board_matches.values()))
+        result.public_lead = True
+        if len(board_matches) > 1:
+            result.attempts.append({"host": None, "outcome": "multiple_corroborating_public_listings"})
     elif len(leads) == 1:
         result.url, result.page = next(iter(leads.values()))
         result.public_lead = True

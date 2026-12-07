@@ -28,6 +28,7 @@ class InputReview(BaseModel):
     original_text: str = Field(max_length=24000)
     seconds: float = Field(ge=0, allow_inf_nan=False)
     source_confirmed: bool = False
+    public_search_confirmed: bool = False
     segments: list[AudioSegment] = Field(default_factory=list, max_length=160)
 
     @model_validator(mode="after")
@@ -49,6 +50,8 @@ class InvestigationRequest(SourceRequest):
     def require_media_confirmation(self):
         if self.input_review and self.job_url and not self.input_review.source_confirmed:
             raise ValueError("Confirm the selected media source before retrieving it.")
+        if self.input_review and self.discover_sources and not self.input_review.public_search_confirmed:
+            raise ValueError("Confirm public search for the reviewed media before searching.")
         return self
 
 
@@ -175,6 +178,9 @@ def decide(extraction, content, source, channel):
                       if item.relation == "match" and item.field in {"company_name", "job_title", "job_id", "location"}]
         record("official_match", "A matching vacancy was found on an independently recognized source.",
                "/source/page/final_url", *references)
+    elif vacancy == "Matching public listing found":
+        record("public_listing_match", "A readable public listing or announcement corroborates the advertised vacancy text and employer. The publisher is not authenticated.",
+               "/source/page/final_url", "/source/vacancy_status")
     elif vacancy == "Conflicting vacancy information":
         references = [f"/source/comparisons/{index}" for index, item in enumerate(source.comparisons)
                       if item.relation == "conflict"]
@@ -244,6 +250,10 @@ def decide(extraction, content, source, channel):
         record("public_support", "An official vacancy matches, but no advertised application link was provided. Recruiter and advertisement authenticity remain unverified.",
                "/source/vacancy_status", "/application_channel", "/source/page/final_url")
         assessment, rule = "Supported by public evidence", "official_vacancy_without_advertised_channel"
+    elif (vacancy == "Matching public listing found" and content.content_risk == "Low observed risk"
+          and not incomplete_model and not uncertain and not unresolved and not email_uncertain
+          and channel in {"missing", "unverified", "recognized_employer_domain", "recognized_recruitment_partner"}):
+        assessment, rule = "Supported by public evidence", "corroborating_public_listing_not_authentication"
     else:
         assessment, rule = "Unverified", "insufficient_corroboration_for_verification"
     return Decision(assessment=assessment, rule=rule, findings=findings)
@@ -333,9 +343,11 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
         model_calls["content"] = content.model_attempts
         source = run("source", lambda: verify_source(request.text, request.job_url, extraction=extraction,
                                                      capture=capture.get("source"),
-                                                     discover_sources=request.discover_sources and not request.input_review,
+                                                     discover_sources=request.discover_sources,
+                                                     allow_embedded=not bool(request.input_review),
                                                      retrieve=not request.input_review or (
-                                                         request.input_review.source_confirmed and bool(request.job_url))),
+                                                         request.input_review.source_confirmed and bool(request.job_url)) or (
+                                                         request.discover_sources and request.input_review.public_search_confirmed)),
                      lambda result: "partial" if (result.vacancy_status == "Verification unavailable" or
                                                    result.model_status == "unavailable") else "complete")
         channel = application_channel(source)

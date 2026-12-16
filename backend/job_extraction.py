@@ -78,6 +78,15 @@ EMPLOYER_CONTEXT = re.compile(
 )
 NON_ROLE = re.compile(r"\b(?:team|department|division|organization|company|group|unit)$", re.I)
 ROLE_CUE = re.compile(r"(?i)\b(?:you will|you(?:'|’)ll|responsible for|the role involves|your duties)\b")
+POSTER_TITLE_REJECT = re.compile(
+    r"(?i)\b(?:apply now|we(?:'|’)re hiring|vacancy alert|position available|great for|earn|pay|salary|"
+    r"monday|tuesday|wednesday|thursday|friday|weekly|hourly|per week|per hour|available now)\b|"
+    r"[$€£]|@|https?://"
+)
+POSTER_CONTEXT = re.compile(
+    r"(?i)\b(?:position|vacancy|job|hiring|recruit|pay|salary|apply|application|experience|qualifications?|"
+    r"responsibilities|duties|work from|full[- ]time|part[- ]time|bonuses?|training|available)\b"
+)
 JOB_PATH = re.compile(r"/(?:jobs?|careers?|apply|vacanc(?:y|ies)|positions?)(?:[/#?]|$)", re.I)
 TLD = tldextract.TLDExtract(suffix_list_urls=())
 ATS = {"greenhouse.io", "lever.co", "myworkdayjobs.com", "linkedin.com", "indeed.com", "workable.com",
@@ -241,6 +250,34 @@ def add_heading(text, add):
             if "company" in match.groupdict():
                 add("company_name", *match.span("company"))
             break
+    else:
+        # Recruitment posters often put a short role heading on its own line
+        # with no ``Title:`` label. Accept it only when nearby text supplies
+        # recruitment context; this avoids treating slogans, salaries or
+        # arbitrary social-media headings as job titles.
+        lines = list(re.finditer(
+            r"(?m)^[ \t]*(?P<title>[A-Za-z][A-Za-z0-9 /&(),.'â€“-]{2,85})[ \t]*$",
+            text[:1800],
+        ))
+        for match in lines[:12]:
+            value = match["title"].strip()
+            if (not value or HEADING.match(value) or NON_ROLE.search(value) or POSTER_TITLE_REJECT.search(value)
+                    or re.search(r"(?i)\b(?:is|are)\s+hiring\b", value)
+                    or re.search(r"(?i)\b(?:leads|provides|supports|offers|works|helps|joins)\b", value)
+                    or len(value.split()) > 8
+                    or (re.fullmatch(r"[A-Z\s]+", value) and len(value.split()) > 5)):
+                continue
+            window = text[max(0, match.start() - 260):min(len(text), match.end() + 520)]
+            if not POSTER_CONTEXT.search(window):
+                continue
+            if value[:1].isupper() and (
+                len(value.split()) <= 5 or re.search(
+                    r"(?i)\b(?:assistant|clerk|operator|coordinator|manager|analyst|technician|engineer|"
+                    r"specialist|teacher|tutor|entry|representative|driver|officer)\b", value
+                )
+            ):
+                add("job_title", *match.span("title"))
+                break
 
 
 def candidate_score(field, item, text):
@@ -409,7 +446,9 @@ def extract_job(text, *, capture=None):
                                 for span in competing_spans)
                 ), None) if value else None
                 if (not match or HEADING.match(value) or value.casefold() in {"null", "unknown", "not specified", "n/a"}
-                        or (field == "job_title" and NON_ROLE.search(value))
+                        or (field == "job_title" and (NON_ROLE.search(value)
+                            or (re.search(r"\b(?:is|are)\s+(?:hiring|seeking|recruiting)\b", value, re.I)
+                                and (len(value.split()) >= 6 or value.rstrip().endswith(".")))))
                         or (field == "employment_type" and not TYPE.search(value))
                         or (field == "location" and WORK_SCHEDULE.search(value))
                         or (field == "responsibilities" and TEAM_BACKGROUND.search(value) and not ROLE_CUE.search(value))):

@@ -170,6 +170,22 @@ def test_model_cannot_reassign_a_labeled_title_to_the_company_field(monkeypatch,
     assert result.job.job_title == "Fleet Coordinator"
 
 
+def test_standalone_poster_heading_is_title_only_with_recruitment_context(monkeypatch):
+    monkeypatch.setattr(extraction.models, "chat", lambda *args, **kwargs: extraction.SemanticFields())
+    text = ("Data Entry\nPosition Available now\nPay: $20/Hr\nMonday-Friday: Flexible hrs\n"
+            "Company name: Concentrix\nNo Experience Needed!!! We Train!!! Bonuses!!! Paid Weekly!!!")
+    result = extraction.extract_job(text)
+    assert result.job.job_title == "Data Entry"
+    assert result.evidence["job_title"][0].quote == "Data Entry"
+    assert text[result.evidence["job_title"][0].start:result.evidence["job_title"][0].end] == "Data Entry"
+
+
+def test_standalone_non_recruitment_heading_is_not_a_title(monkeypatch):
+    monkeypatch.setattr(extraction.models, "chat", lambda *args, **kwargs: extraction.SemanticFields())
+    result = extraction.extract_job("Breaking News\nMarket update for investors.\nNo role is advertised here.")
+    assert result.job.job_title is None
+
+
 def test_chunk_conflicts_keep_the_strongest_grounded_employer_and_title(monkeypatch):
     text = ("Senior Technical Program Manager at Microsoft is hiring.\n" +
             "Microsoft leads cross-functional engineering programs.\n" +

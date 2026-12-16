@@ -2,6 +2,7 @@
 
 import hmac
 import json
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from time import perf_counter
@@ -183,7 +184,35 @@ def decide(extraction, content, source, channel, *, unreadable_image=False):
         findings.append(Finding(id=identifier, summary=summary, references=list(references)))
 
     serious = moderate = uncertain = impersonation = False
-    contextual_count = len(getattr(content, "contextual_concerns", []))
+
+    def unique_contextual(concerns):
+        """Deduplicate concerns before they can corroborate one another."""
+        unique = []
+        for concern in concerns:
+            incoming = {word for quote in getattr(concern, "evidence", [])
+                        for word in re.findall(r"[a-z0-9]+", quote.excerpt.casefold())}
+            if not incoming:
+                incoming = set(re.findall(r"[a-z0-9]+", str(getattr(concern, "explanation", "")).casefold()))
+            duplicate = False
+            for previous in unique:
+                previous_words = {word for quote in getattr(previous, "evidence", [])
+                                  for word in re.findall(r"[a-z0-9]+", quote.excerpt.casefold())}
+                if not previous_words:
+                    previous_words = set(re.findall(r"[a-z0-9]+", str(getattr(previous, "explanation", "")).casefold()))
+                overlap = any(left.start < right.end and right.start < left.end
+                              for left in getattr(previous, "evidence", [])
+                              for right in getattr(concern, "evidence", []))
+                union = incoming | previous_words
+                similar = len(incoming & previous_words) / len(union) if union else 0
+                if overlap or similar >= 0.72:
+                    duplicate = True
+                    break
+            if not duplicate:
+                unique.append(concern)
+        return unique
+
+    contextual_concerns = unique_contextual(list(getattr(content, "contextual_concerns", [])))
+    contextual_count = len(contextual_concerns)
     for index, indicator in enumerate(content.indicators):
         reference = f"/content/indicators/{index}"
         if indicator.certainty == "confirmed_in_text":
@@ -194,7 +223,7 @@ def decide(extraction, content, source, channel, *, unreadable_image=False):
             record(f"content_{index}", indicator.explanation, reference)
             uncertain = True
 
-    for index, concern in enumerate(getattr(content, "contextual_concerns", [])):
+    for index, concern in enumerate(contextual_concerns):
         record(
             f"contextual_concern_{index}",
             concern.explanation,
@@ -297,6 +326,15 @@ def decide(extraction, content, source, channel, *, unreadable_image=False):
             "/content/contextual_concerns", "/content/learned_signal",
         )
         assessment, rule = "Suspicious", "contextual_patterns_require_verification"
+    elif statistical_signal and not contextual_count and not serious and not impersonation:
+        record(
+            "statistical_screening",
+            "A local supervised model detected a pattern associated with historically fraudulent postings, "
+            "but contextual analysis confirmed no specific warning. Further verification is required; this is "
+            "not proof of fraud.",
+            "/content/learned_signal", "/content/contextual_concerns",
+        )
+        assessment, rule = "Unverified", "statistical_pattern_requires_verification"
     elif (source.online and source.online.public_vacancy_source_id
           and content.content_risk == "Insufficient information" and not serious
           and not impersonation and vacancy in {"Matching public vacancy", "Official vacancy matched"}):
@@ -433,7 +471,8 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
         extraction = run("extraction", lambda: extract_job(request.text, capture=capture.get("extraction")),
                          lambda result: "complete" if result.status == "complete" else "partial")
         model_calls["extraction"] = extraction.model_attempts
-        content = run("content", lambda: assess_content(request.text, capture=capture.get("content")),
+        content = run("content", lambda: assess_content(request.text, capture=capture.get("content"),
+                                                         job=extraction.job),
                       lambda result: "complete" if result.analysis_status == "complete" else "partial")
         model_calls["content"] = content.model_attempts
         source = run("source", lambda: verify_source(request.text, request.job_url, extraction=extraction,
@@ -441,7 +480,10 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
                                                      retrieve=request.retrieve_public_source and (
                                                          request.online_confirmed or not request.input_review
                                                          or (request.input_review.source_confirmed and bool(request.job_url))),
-                                                     search_online=request.online_confirmed and request.retrieve_public_source),
+                                                     search_online=request.online_confirmed and request.retrieve_public_source,
+                                                     fraud_screen=(getattr(content, "learned_signal", None) is not None and
+                                                                   content.learned_signal.label == "pattern_associated") or
+                                                                  bool(getattr(content, "contextual_concerns", []))),
                      lambda result: "partial" if (result.vacancy_status == "Verification unavailable" or
                                                    result.model_status == "unavailable" or (result.online and
                                                    result.online.status in {"retrieval_failed", "search_failed"})) else "complete")

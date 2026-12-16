@@ -1,0 +1,13 @@
+{
+  "assessment": "High fraud risk",
+  "title_visible": true,
+  "concentrix_visible": true,
+  "contextual_visible": true,
+  "save_case_visible": true,
+  "listen_visible": true,
+  "ocr_chars": 318,
+  "seconds": 159.465,
+  "screenshot": "D:\\Job-Shield\\data\\evaluation\\frontend-regression\\concentrix-repair.png",
+  "console_errors": [],
+  "failed_requests": []
+}

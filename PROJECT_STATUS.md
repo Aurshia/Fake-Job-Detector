@@ -290,3 +290,30 @@ grounded fraud indicator; this UI fix did not change fraud decisions. The
 complete suite passes **249/249** tests. One transient Streamlit media-resource
 request was logged while replacing the spoken audio element; the final player
 rendered and this limitation remains documented.
+
+## 16 December 2026 targeted production fraud-detection repair
+
+Independent replay of the retained Concentrix poster confirmed four separate
+causes of the missed result: SVM-positive/Qwen-zero disagreement had no explicit
+screening route, sparse OCR text could reach a reassuring low-risk branch, the
+standalone poster heading was not extracted, and no employer/role scam-warning
+queries were issued without a contact or URL. The raw Qwen response was `{}`.
+
+The repair adds grounded multi-excerpt contextual validation, semantic concern
+deduplication, a bounded disagreement retry, meaningful sufficiency gating,
+general standalone-heading extraction, and bounded employer/role scam-warning
+discovery. It preserves abstention and never treats the classifier as proof of
+fraud. The corrected authenticated API retrieved the official Concentrix scam
+warning, accepted one grounded `fake_data_entry` concern, and returned **High
+fraud risk** under `documented_recruitment_scam_match` while keeping vacancy and
+recruiter identity unverified. The live Edge run using the original Concentrix
+image rendered the dashboard, contextual concerns, Save Case and Listen to
+Report with zero console errors or failed requests; receipt and screenshot are
+under `data/evaluation/frontend-regression/concentrix_browser.json` and
+`concentrix-repair.png`.
+
+The complete regression suite passes **258 tests**. A separate 40-case
+ground-truth-locked EMSCAD-derived evaluation is executed sequentially through
+the production `investigation.decide()` function by
+`scripts/evaluate_detection_repair.py`; its final metrics and limitations are
+recorded in [FINAL_DETECTION_REPAIR_REPORT.md](FINAL_DETECTION_REPAIR_REPORT.md).

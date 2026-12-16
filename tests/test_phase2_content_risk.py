@@ -99,6 +99,62 @@ def test_contextual_concern_negation_is_rejected(monkeypatch):
     assert result.contextual_proposals == 1 and result.contextual_rejected == 1
 
 
+def test_contextual_combination_accepts_and_grounds_multiple_separate_excerpts(monkeypatch):
+    first = "No experience needed and paid weekly."
+    second = "Position available now for flexible hours."
+    text = f"Data Entry\n{second}\n{first}"
+    monkeypatch.setattr(models, "chat", lambda *args, **kwargs: content_risk.ModelAssessment(
+        contextual_concerns=[content_risk.ProposedConcern(
+            category="fake_data_entry", excerpts=[first, second],
+            explanation="The short data-entry offer combines unusually broad access and pay claims.",
+            kind="inference", certainty="uncertain")]))
+    result = content_risk.assess_content(text)
+    assert len(result.contextual_concerns) == 1
+    assert [quote.excerpt for quote in result.contextual_concerns[0].evidence] == [first, second]
+    assert all(text[quote.start:quote.end] == quote.excerpt for quote in result.contextual_concerns[0].evidence)
+
+
+def test_duplicate_contextual_descriptions_do_not_inflate_corroboration(monkeypatch):
+    text = "The role involves receiving parcels at home and forwarding them to an address supplied by the coordinator."
+    concern = content_risk.ProposedConcern(
+        category="reshipping_or_parcel_handling", excerpt=text,
+        explanation="The duties describe parcel forwarding.", kind="observation", certainty="supported_text")
+    monkeypatch.setattr(models, "chat", lambda *args, **kwargs:
+                        content_risk.ModelAssessment(contextual_concerns=[concern, concern]))
+    result = content_risk.assess_content(text)
+    assert len(result.contextual_concerns) == 1
+    assert result.contextual_proposals == 2 and result.contextual_accepted == 1
+
+
+def test_statistical_disagreement_gets_one_bounded_targeted_retry(monkeypatch):
+    text = "Data Entry\nPosition available now. Pay USD 20 per hour. No experience needed."
+    calls = []
+    monkeypatch.setattr(content_risk, "classify", lambda _text: {
+        "status": "available", "label": "pattern_associated", "model": "test-svm",
+        "decision_value": 1.0, "threshold": 0.0})
+
+    def model(schema, prompt, data, **kwargs):
+        calls.append(prompt)
+        if len(calls) == 2:
+            return schema(contextual_concerns=[content_risk.ProposedConcern(
+                category="fake_data_entry", excerpts=["No experience needed", "Pay USD 20 per hour"],
+                explanation="The offer combines a low-barrier data-entry role with unusually simple terms.",
+                kind="inference", certainty="uncertain")])
+        return schema()
+
+    monkeypatch.setattr(models, "chat", model)
+    result = content_risk.assess_content(text)
+    assert len(calls) == 2 and result.contextual_accepted == 1
+
+
+def test_meaningful_sufficiency_rejects_sparse_poster_without_duties_or_application():
+    text = ("Data Entry\nPosition Available now\nPay: $20/Hr\nMonday-Friday: Flexible hrs\n"
+            "Company name: Concentrix\nNo Experience Needed!!! We Train!!! Bonuses!!! Paid Weekly!!!")
+    result = content_risk.assess_content(text, use_llm=False,
+                                         job=type("Job", (), {"job_title": "Data Entry", "company_name": "Concentrix"})())
+    assert result.content_risk == "Insufficient information"
+
+
 def test_invalid_wrong_category_and_warning_proposals_are_rejected(monkeypatch):
     warning = "Pay a screening fee before your interview."
     neutral = "Contact the recruitment team for accommodations."

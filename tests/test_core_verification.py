@@ -6,7 +6,7 @@ from backend.job_identity import location_relation, role_words
 def test_no_url_user_consent_controls_search(monkeypatch):
     requests = []
     monkeypatch.setattr("backend.models.chat", lambda *args, **kwargs: None)
-    monkeypatch.setattr(online_evidence, "discover", lambda *args: (
+    monkeypatch.setattr(online_evidence, "discover", lambda *args, **kwargs: (
         requests.append(args) or online_evidence.OnlineEvidence(status="no_relevant_results"), []))
     for confirmed in (False, True):
         ad = "Company: Example Manufacturing\nJob title: Process Engineer\nLocation: Lahore, Pakistan"
@@ -33,10 +33,17 @@ def test_query_variations_use_known_job_fields_without_contact_data():
     assert location_relation("London, UK", "London, Canada") == "different_or_partial"
 
 
+def test_targeted_fraud_queries_use_employer_and_role_without_contact_details():
+    job = JobInformation(company_name="Concentrix", job_title="Data Entry")
+    queries, _ = online_evidence.queries_for(job, None, "Position available now.", fraud_screen=True)
+    assert any("Concentrix" in query and "Data Entry" in query and "scam" in query for query in queries)
+    assert all("@" not in query for query in queries)
+
+
 def test_media_online_consent_runs_discovery_without_a_selected_url(monkeypatch):
     calls = []
     monkeypatch.setattr("backend.models.chat", lambda *args, **kwargs: None)
-    monkeypatch.setattr(online_evidence, "discover", lambda *args: (
+    monkeypatch.setattr(online_evidence, "discover", lambda *args, **kwargs: (
         calls.append(args) or online_evidence.OnlineEvidence(status="no_relevant_results"), []))
     text = "cto\nPart-time work\nContact recruiter@example.org"
     request = investigation.InvestigationRequest(

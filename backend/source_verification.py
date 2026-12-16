@@ -309,9 +309,13 @@ def _ats_provenance(item, items, job, company):
     return "unconfirmed_recruitment_board"
 
 
-def assess_discovered(job, text, company, *, use_llm, capture, selected=None):
-    trace, items = (online_evidence.discover(job, company, text, selected) if selected else
-                    online_evidence.discover(job, company, text))
+def assess_discovered(job, text, company, *, use_llm, capture, selected=None, fraud_screen=False):
+    if selected:
+        discover_args = (job, company, text, selected)
+    else:
+        discover_args = (job, company, text)
+    trace, items = (online_evidence.discover(*discover_args, fraud_screen=True)
+                    if fraud_screen else online_evidence.discover(*discover_args))
     recognized = set(company.hosts) if company else set()
     for item in items:
         if "Employer existence evidence" in item.source.findings and trace.employer_exists_source_id is None:
@@ -412,7 +416,8 @@ def assess_discovered(job, text, company, *, use_llm, capture, selected=None):
     return trace, best or (None, []), model_status, rejections
 
 
-def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True, search_online=False):
+def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=None, retrieve=True,
+                  search_online=False, fraud_screen=False):
     start = perf_counter()
     extraction_start = start
     extraction = extraction if extraction is not None else extract_job(text)
@@ -461,7 +466,8 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
     if discovery:
         online_started = perf_counter()
         online, (page, comparisons), model_status, rejections = assess_discovered(
-            job, text, company, use_llm=use_llm, capture=capture, selected=retrieval.audit_url(chosen))
+            job, text, company, use_llm=use_llm, capture=capture,
+            selected=retrieval.audit_url(chosen), fraud_screen=fraud_screen)
     search_comparison_seconds = (perf_counter() - online_started - online.discovery_seconds
                                  if discovery else 0)
     retrieval_seconds = perf_counter() - retrieval_started - search_comparison_seconds

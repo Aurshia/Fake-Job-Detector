@@ -173,6 +173,12 @@ def show_findings(report):
         ) + '</ul>'
     else:
         findings = '<p>No fraud indicators detected in the advertisement text.</p>'
+    if report.get("decision", {}).get("rule") == "statistical_pattern_requires_verification":
+        findings += (
+            '<div class="js-report-note js-tone-orange"><strong>Statistical screening detected a pattern.</strong> '
+            'The local classifier found a historical fraud-associated pattern, but no specific contextual warning '
+            'was confirmed. This is a verification lead, not proof of fraud.</div>'
+        )
     if concerns:
         findings += '<h4>Contextual concerns requiring verification</h4><ul class="js-report-findings">' + "".join(
             f'<li><span>{escape(CATEGORIES.get(item["category"], item["category"]))}</span>'

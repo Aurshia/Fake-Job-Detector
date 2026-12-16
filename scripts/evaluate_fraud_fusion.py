@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from backend import models  # noqa: E402
 from backend.content_risk import assess_content  # noqa: E402
+from scripts.evaluate_detection_repair import production_decision  # noqa: E402
 INPUT = ROOT / "data/evaluation/fraud-fusion/independent_holdout.json"
 OUTPUT = ROOT / "data/evaluation/fraud-fusion/independent_results.json"
 
@@ -38,7 +39,9 @@ def run():
     for case in rows:
         trace = []
         case_started = perf_counter()
-        result = assess_content(case["text"], capture=trace).model_dump(mode="json")
+        assessment = assess_content(case["text"], capture=trace)
+        result = assessment.model_dump(mode="json")
+        decision = production_decision(assessment).model_dump(mode="json")
         elapsed = perf_counter() - case_started
         categories = {item["category"] for item in result["indicators"]}
         concern_categories = {item["category"] for item in result.get("contextual_concerns", [])}
@@ -48,11 +51,11 @@ def run():
             "result": result,
             "raw_model_responses": trace,
             "seconds": elapsed,
+            "production_decision": decision,
             "old_architecture_positive": bool(categories),
             "contextual_screening_positive": bool(concern_categories),
-            "new_fusion_positive": result["content_risk"] in {"High risk", "Moderate risk"}
-                or (len(concern_categories) >= 2)
-                or (len(concern_categories) >= 1 and result["learned_signal"]["label"] == "pattern_associated"),
+            "new_fusion_positive": decision["assessment"] in {"High fraud risk", "Suspicious"},
+            "statistical_screening": decision["rule"] == "statistical_pattern_requires_verification",
             "expected_confirmed_recovered": sorted(expected_confirmed & categories),
             "expected_concerns_recovered": sorted(expected_concerns & concern_categories),
             "missed_expected_confirmed": sorted(expected_confirmed - categories),
@@ -68,7 +71,7 @@ def run():
     report = {
         "status": "complete", "dataset_sha256": hashlib.sha256(INPUT.read_bytes()).hexdigest(),
         "model": models.FRAUD_MODEL, "architecture": "rules + Qwen contextual concerns + advisory TF-IDF SVM",
-        "fusion_policy": "High/Moderate confirmed content OR at least two grounded contextual concerns OR one grounded contextual concern plus a positive SVM signal; all contextual paths remain Suspicious/further verification, never confirmed fraud.",
+        "fusion_policy": "The production investigation.decide() policy: confirmed serious/content conflicts or documented scam evidence can escalate; grounded contextual concerns require corroboration; a positive SVM without contextual evidence is an explicit Unverified screening lead, never a fraud verdict.",
         "rows": evaluated, "metrics": {
             "old_confirmed_indicator_screen": binary_metrics(evaluated, lambda r: r["old_architecture_positive"]),
             "contextual_screening": binary_metrics(evaluated, lambda r: r["contextual_screening_positive"]),

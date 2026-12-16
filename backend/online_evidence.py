@@ -85,7 +85,7 @@ class Retrieved:
     metadata: list | None = None
 
 
-def queries_for(job, company, text):
+def queries_for(job, company, text, *, fraud_screen=False):
     known_names = [term for raw in ([company.name, *company.aliases] if company else [])
                    if (term := retrieval.safe_terms(raw))]
     name = retrieval.safe_terms(job.company_name) or next(iter(known_names), "")
@@ -158,6 +158,13 @@ def queries_for(job, company, text):
     if contact_clues:
         clue = contact_clues[0]
         warning_queries.extend((f'"{clue}" "fake advert"', f'"{clue}" job scam'))
+    if fraud_screen and name and (concise or role):
+        # A bounded employer-and-role warning search is useful even when the
+        # ad has no contact details. Results remain leads until documented_scam_match
+        # establishes authoritative provenance and an ad-specific clue.
+        role_phrase = f'"{concise or role}"'
+        warning_queries.extend((f'"{name}" {role_phrase} "fake recruitment"',
+                                f'"{name}" {role_phrase} job scam'))
     queries = list(dict.fromkeys(query for query in warning_queries + first[:6] + variations if query))
     return queries[:6], pakistan
 
@@ -425,7 +432,7 @@ def warning_links(items):
     return targets
 
 
-def discover(job, company, text, selected=None):
+def discover(job, company, text, selected=None, *, fraud_screen=False):
     trace = OnlineEvidence()
     started = monotonic()
     deadline = started + TIME_LIMIT
@@ -450,7 +457,7 @@ def discover(job, company, text, selected=None):
             trace.sources = [source]
             trace.discovery_seconds = round(monotonic() - started, 3)
             return trace, [Retrieved(source, page, clean_untrusted(page.description or ""), [])]
-    queries, pakistan = queries_for(job, company, text)
+    queries, pakistan = queries_for(job, company, text, fraud_screen=fraud_screen)
     if queries:
         observed = bounded_calls(queries, search, deadline, 8)
         trace.queries.extend(result or SearchAttempt(query=query, status="timed_out", error="Search deadline",

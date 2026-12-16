@@ -1,0 +1,535 @@
+{
+  "report": {
+    "decision": {
+      "assessment": "High fraud risk",
+      "rule": "documented_recruitment_scam_match",
+      "findings": [
+        {
+          "id": "contextual_concern_0",
+          "summary": "The ad promotes a 'Data Entry' role with no experience needed, high pay ($20/Hr), and immediate availability for retirees and young adults, which is a common pattern in data entry scams.",
+          "references": [
+            "/content/contextual_concerns/0"
+          ]
+        },
+        {
+          "id": "statistical_pattern_signal",
+          "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+          "references": [
+            "/content/learned_signal"
+          ]
+        },
+        {
+          "id": "vacancy_unconfirmed",
+          "summary": "An active official vacancy match could not be established.",
+          "references": [
+            "/source/vacancy_status",
+            "/source/limitations"
+          ]
+        },
+        {
+          "id": "channel_unconfirmed",
+          "summary": "The advertisement’s application channel could not be confirmed.",
+          "references": [
+            "/application_channel",
+            "/source/application_urls"
+          ]
+        },
+        {
+          "id": "limited_content",
+          "summary": "The available text or analysis leaves material uncertainty about content risk.",
+          "references": [
+            "/content/content_risk",
+            "/content/reasoning"
+          ]
+        },
+        {
+          "id": "documented_scam_report",
+          "summary": "An authoritative public report describes recruitment fraud matching a concrete clue in this advertisement. This is external evidence about the offer pattern, not proof of the sender's identity.",
+          "references": [
+            "/source/online/sources/web-1",
+            "/source/online/documented_scam_source_id"
+          ]
+        }
+      ]
+    },
+    "extraction": {
+      "job": {
+        "company_name": "Concentrix",
+        "job_title": "Data Entry",
+        "location": null,
+        "employment_type": null,
+        "responsibilities": "GREAT FOR RETIREES AND YOUNG ADULTS\nCompany name : Concentrix\nJob also available for single parent and disables",
+        "qualifications": null,
+        "job_id": null,
+        "salary": "$20/Hr",
+        "currency": null,
+        "contact_email": null,
+        "contact_phone": null,
+        "application_urls": [],
+        "claimed_employer_domain": null
+      },
+      "evidence": {
+        "company_name": [
+          {
+            "value": "Concentrix",
+            "quote": "Concentrix",
+            "start": 126,
+            "end": 136,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "job_title": [
+          {
+            "value": "Data Entry",
+            "quote": "Data Entry",
+            "start": 0,
+            "end": 10,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "responsibilities": [
+          {
+            "value": "GREAT FOR RETIREES AND YOUNG ADULTS\nCompany name : Concentrix\nJob also available for single parent and disables",
+            "quote": "GREAT FOR RETIREES AND YOUNG ADULTS\nCompany name : Concentrix\nJob also available for single parent and disables",
+            "start": 75,
+            "end": 186,
+            "basis": "explicit",
+            "method": "model"
+          }
+        ],
+        "salary": [
+          {
+            "value": "$20/Hr",
+            "quote": "$20/Hr",
+            "start": 39,
+            "end": 45,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ]
+      },
+      "status": "complete",
+      "warnings": [],
+      "model": "qwen2.5:3b-instruct",
+      "input_chars": 248,
+      "chunks": 1,
+      "model_attempts": 1,
+      "json_failures": 0,
+      "schema_failures": 0,
+      "seconds": 28.14
+    },
+    "content": {
+      "content_risk": "Insufficient information",
+      "vacancy_authenticity": "unverified",
+      "indicators": [],
+      "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+      "analysis_status": "complete",
+      "warnings": [],
+      "model": "qwen3.5:4b",
+      "input_chars": 248,
+      "sections": 1,
+      "model_attempts": 1,
+      "model_seconds": 61.039,
+      "seconds": 71.14,
+      "learned_signal": {
+        "status": "available",
+        "label": "pattern_associated",
+        "model": "tfidf_linear_svm",
+        "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+        "decision_value": -0.28119375030138155,
+        "threshold": -0.43150113441366733
+      },
+      "contextual_concerns": [
+        {
+          "category": "fake_data_entry",
+          "evidence": [
+            {
+              "excerpt": "Data Entry\nPosition Available now\nPay: $20/Hr\nMonday-Friday : Flexible hrs\nGREAT FOR RETIREES AND YOUNG ADULTS",
+              "start": 0,
+              "end": 110
+            }
+          ],
+          "explanation": "The ad promotes a 'Data Entry' role with no experience needed, high pay ($20/Hr), and immediate availability for retirees and young adults, which is a common pattern in data entry scams.",
+          "kind": "inference",
+          "certainty": "uncertain"
+        }
+      ],
+      "contextual_proposals": 1,
+      "contextual_accepted": 1,
+      "contextual_rejected": 0
+    },
+    "source": {
+      "claimed_employer": "Concentrix",
+      "registry_record": null,
+      "employer_domain": {
+        "value": null,
+        "hostname": null,
+        "status": "missing",
+        "reason": "No domain was provided."
+      },
+      "application_urls": [],
+      "selected_url": null,
+      "contact_email": {
+        "value": null,
+        "hostname": null,
+        "status": "missing_email",
+        "reason": "No contact email was extracted."
+      },
+      "vacancy_status": "Unverified",
+      "page": null,
+      "comparisons": [],
+      "limitations": [
+        "A page or email domain match cannot establish recruiter identity or sender authenticity.",
+        "The claimed employer could not be identified in the local registry."
+      ],
+      "extraction_status": "complete",
+      "model_status": "not_needed",
+      "model_rejections": 0,
+      "extraction_seconds": 0.0,
+      "retrieval_seconds": 15.125,
+      "comparison_seconds": 0.013,
+      "seconds": 15.14,
+      "online": {
+        "status": "validated",
+        "queries": [
+          {
+            "query": "\"Concentrix\" \"Data Entry\" \"fake recruitment\"",
+            "status": "empty",
+            "results": [],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"Concentrix\" \"Data Entry\" job scam",
+            "status": "results",
+            "results": [
+              "https://www.concentrix.com/scam-warning/",
+              "https://www.reddit.com/r/WorkOnline/comments/tzlebm/do_not_work_for_concentrix_my_experience/",
+              "https://www.indeed.com/cmp/Concentrix/reviews?fjobtitle=Data+Entry+Clerk"
+            ],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"Concentrix\" Data Entry",
+            "status": "results",
+            "results": [
+              "https://www.indeed.com/cmp/Concentrix/job-titles/Data-Entry-Clerk",
+              "https://jobs.concentrix.com/united-states/",
+              "https://jobs.concentrix.com/"
+            ],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"Concentrix\" official careers",
+            "status": "results",
+            "results": [
+              "https://jobs.concentrix.com/",
+              "https://jobs.concentrix.com/united-states/",
+              "https://jobs.concentrix.com/job/?id=R1727859"
+            ],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"Concentrix\" \"Data Entry\"",
+            "status": "results",
+            "results": [
+              "https://www.indeed.com/cmp/Concentrix/job-titles/Data-Entry-Clerk",
+              "https://jobs.concentrix.com/united-states/",
+              "https://jobs.concentrix.com/"
+            ],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"Concentrix\" data entry jobs",
+            "status": "results",
+            "results": [
+              "https://www.indeed.com/cmp/Concentrix/job-titles/Data-Entry-Clerk",
+              "https://jobs.concentrix.com/",
+              "https://jobs.concentrix.com/united-states/"
+            ],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"Concentrix\" \"Data Entry\" \"fake recruitment\"",
+            "status": "timed_out",
+            "results": [],
+            "error": "Search deadline",
+            "provider": "auto"
+          }
+        ],
+        "sources": [
+          {
+            "id": "web-1",
+            "url": "https://www.concentrix.com/scam-warning/",
+            "final_url": "https://www.concentrix.com/scam-warning/",
+            "title": "Scam Warning - Concentrix",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "The warning was published on a domain whose registered name matches an employer identity clue in the advertisement.\nAn authoritative public report describes recruitment fraud involving a matching employer or domain clue.\nou should we have questions or require further information to investigate your report or obtain more information to combat fraudulent online recruiting.\nContact Us About Potential Recruitment Fraud\nIntelligent services powered by technology, data, and talent to help the world’s best brands operate, innovate, and grow. [redacted phone] Services Strategy Intelligence Experience Engineering Platforms Operations Industries Automo",
+            "findings": {
+              "Official employer warning source": "The warning was published on a domain whose registered name matches an employer identity clue in the advertisement.",
+              "Documented recruitment scam report": "An authoritative public report describes recruitment fraud involving a matching employer or domain clue.",
+              "Documented report excerpt": "ou should we have questions or require further information to investigate your report or obtain more information to combat fraudulent online recruiting.\nContact Us About Potential Recruitment Fraud\nIntelligent services powered by technology, data, and talent to help the world’s best brands operate, innovate, and grow. +1-800-747-0583 Services Strategy Intelligence Experience Engineering Platforms Operations Industries Automotive BFSI Healthcare Media & Communications Retail & Ecommerce Tech & Consumer Electronics Travel, Transportation & Tourism AI Products iX Hello iX Hero Insights About Us Investors Partners News Awards & Recognition Sustai"
+            },
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T12:43:07.224797+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-2",
+            "url": "https://www.reddit.com/r/WorkOnline/comments/tzlebm/do_not_work_for_concentrix_my_experience/",
+            "final_url": "https://www.reddit.com/r/WorkOnline/comments/tzlebm/do_not_work_for_concentrix_my_experience/",
+            "title": "Reddit",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "",
+            "findings": {},
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T12:43:07.101059+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-3",
+            "url": "https://www.indeed.com/cmp/Concentrix/reviews?fjobtitle=Data+Entry+Clerk",
+            "final_url": null,
+            "title": "",
+            "status": "inaccessible",
+            "excerpt": "",
+            "findings": {},
+            "error": "HTTP 403",
+            "retrieved_at": null,
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-4",
+            "url": "https://www.indeed.com/cmp/Concentrix/job-titles/Data-Entry-Clerk",
+            "final_url": null,
+            "title": "",
+            "status": "inaccessible",
+            "excerpt": "",
+            "findings": {},
+            "error": "HTTP 403",
+            "retrieved_at": null,
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-5",
+            "url": "https://jobs.concentrix.com/united-states/",
+            "final_url": "https://jobs.concentrix.com/united-states/",
+            "title": "United States - Concentrix Careers",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "",
+            "findings": {},
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T12:43:09.725591+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-6",
+            "url": "https://jobs.concentrix.com/",
+            "final_url": "https://jobs.concentrix.com/",
+            "title": "Work with Concentrix - Game Changing Customer Support Jobs",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "",
+            "findings": {},
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T12:43:07.991815+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-7",
+            "url": "https://jobs.concentrix.com/job/?id=R1727859",
+            "final_url": "https://jobs.concentrix.com/job/?id=R1727859",
+            "title": "Customer Service Representative - Concentrix Careers",
+            "status": "unrelated_vacancy",
+            "excerpt": "The Advisor I, Customer Service position interfaces with customers via inbound calls, outbound calls, or through the Internet depending upon client requirements. This position provides customer service support and resolution of routine problems regarding client's product or services.",
+            "findings": {
+              "Employer named by public source": "Concentrix",
+              "Employer existence evidence": "Concentrix"
+            },
+            "error": null,
+            "retrieved_at": "2026-12-16T12:43:07.077640+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          }
+        ],
+        "employer_domain": null,
+        "employer_source_id": null,
+        "employer_exists_source_id": "web-7",
+        "public_vacancy_source_id": null,
+        "official_vacancy_source_id": null,
+        "email_association_source_id": null,
+        "mailbox_source_id": null,
+        "documented_scam_source_id": "web-1",
+        "discovery_seconds": 15.125
+      }
+    },
+    "application_channel": "missing",
+    "recruiter_authenticity": "unverified",
+    "explanation": {
+      "text": "The ad promotes a 'Data Entry' role with no experience needed, high pay ($20/Hr), and immediate availability for retirees and young adults, which is a common pattern in data entry scams. A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud. An active official vacancy match could not be established. The advertisement’s application channel could not be confirmed. The available text or analysis leaves material uncertainty about content risk. An authoritative public report describes recruitment fraud matching a concrete clue in this advertisement. This is external evidence about the offer pattern, not proof of the sender's identity. Recruiter identity and email sender authenticity remain unverified.",
+      "method": "deterministic",
+      "status": "disabled",
+      "ordered_ids": [
+        "contextual_concern_0",
+        "statistical_pattern_signal",
+        "vacancy_unconfirmed",
+        "channel_unconfirmed",
+        "limited_content",
+        "documented_scam_report"
+      ],
+      "next_steps": [
+        "Pause the application. Do not send recruitment fees, banking credentials or verification codes.",
+        "Open the employer’s careers site independently and use its published application instructions.",
+        "Confirm the recruiter through a contact published by the employer before sharing personal information.",
+        "Ask the employer or issuing institution for the vacancy reference through an independently listed contact."
+      ]
+    },
+    "stages": {
+      "extraction": {
+        "state": "complete",
+        "seconds": 28.14
+      },
+      "content": {
+        "state": "complete",
+        "seconds": 71.14
+      },
+      "source": {
+        "state": "complete",
+        "seconds": 15.14
+      },
+      "decision": {
+        "state": "complete",
+        "seconds": 0.0
+      },
+      "explanation": {
+        "state": "complete",
+        "seconds": 0.0
+      }
+    },
+    "partial": false,
+    "limitations": [
+      "A page or email domain match cannot establish recruiter identity or sender authenticity.",
+      "The claimed employer could not be identified in the local registry."
+    ],
+    "model_calls": {
+      "extraction": 1,
+      "content": 1,
+      "source": 0,
+      "decision": 0,
+      "explanation": 0
+    },
+    "seconds": 114.421,
+    "input_review": null,
+    "corrected_text": null,
+    "narration": "Avoid the suspicious application channel. Overall assessment. High fraud risk. Content assessment. Insufficient information. Vacancy status. Unverified. No advertised application link was identified. Recruiter identity and email sender authenticity remain unverified. Pause the application. Do not send recruitment fees, banking credentials or verification codes. Open the employer’s careers site independently and use its published application instructions. Confirm the recruiter through a contact published by the employer before sharing personal information. Ask the employer or issuing institution for the vacancy reference through an independently listed contact.",
+    "investigation_id": "bd2af689-fef9-480f-b149-af5a0c956d12",
+    "investigated_at": "2026-12-16T12:41:15.385343Z",
+    "submitted": {
+      "text": "Data Entry\nPosition Available now\nPay: $20/Hr\nMonday-Friday : Flexible hrs\nGREAT FOR RETIREES AND YOUNG ADULTS\nCompany name : Concentrix\nJob also available for single parent and disables\nNo Experience Needed!!! We Train!!! Bonuses!!! Paid\nWeekly!!!",
+      "job_url": null,
+      "explain_with_ai": false,
+      "input_review": null,
+      "retrieve_public_source": true,
+      "online_confirmed": true
+    },
+    "verification": {
+      "recommendation": "Avoid the suspicious application channel.",
+      "level": "fraudulent",
+      "employer": "Unverified",
+      "confirmed": 1,
+      "applicable": 5,
+      "percent": 20,
+      "checks": [
+        {
+          "name": "Employer domain",
+          "confirmed": false,
+          "details": "No domain was provided."
+        },
+        {
+          "name": "Vacancy evidence",
+          "confirmed": false,
+          "details": "Unverified"
+        },
+        {
+          "name": "Employer existence",
+          "confirmed": true,
+          "details": "An independent public record names this employer."
+        },
+        {
+          "name": "Application channel",
+          "confirmed": false,
+          "details": "Missing"
+        },
+        {
+          "name": "Recruiter identity",
+          "confirmed": false,
+          "details": "Who sent the advertisement could not be verified."
+        }
+      ]
+    },
+    "discovery": null
+  },
+  "trace": {
+    "extraction": [
+      {
+        "model": "qwen2.5:3b-instruct",
+        "attempt": 1,
+        "content": "{\n  \"company_name\": \"Concentrix\",\n  \"job_title\": null,\n  \"location\": null,\n  \"responsibilities\": \"GREAT FOR RETIREES AND YOUNG ADULTS\\nCompany name : Concentrix\\nJob also available for single parent and disables\",\n  \"qualifications\": null\n}",
+        "done_reason": "stop",
+        "input_chars": 248,
+        "evidence_input": null,
+        "prompt_tokens": 219,
+        "output_tokens": 68,
+        "seconds": 28.053
+      }
+    ],
+    "content": [
+      {
+        "model": "qwen3.5:4b",
+        "attempt": 1,
+        "content": "{\"contextual_concerns\": [{\"category\": \"fake_data_entry\", \"explanation\": \"The ad promotes a 'Data Entry' role with no experience needed, high pay ($20/Hr), and immediate availability for retirees and young adults, which is a common pattern in data entry scams.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Data Entry\\nPosition Available now\\nPay: $20/Hr\\nMonday-Friday : Flexible hrs\\nGREAT FOR RETIREES AND YOUNG ADULTS\"}]}",
+        "done_reason": "stop",
+        "input_chars": 248,
+        "evidence_input": null,
+        "prompt_tokens": 516,
+        "output_tokens": 118,
+        "seconds": 60.885
+      }
+    ],
+    "source": [],
+    "explanation": []
+  }
+}

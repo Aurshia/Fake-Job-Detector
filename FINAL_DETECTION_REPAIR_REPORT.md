@@ -90,3 +90,12 @@ The historical EMSCAD labels are not evidence that every advertisement contains 
 - No public vacancy and no contact details remain an evidence gap, not proof of fraud.
 - Qwen 3.5 4B contextual calls remain CPU-bound and can exceed two minutes on a cold model. The bounded disagreement retry is deliberately limited to one call.
 - Search providers can return empty, blocked or rate-limited results. The report preserves those states and does not silently convert them into authenticity claims.
+
+## Final status
+
+**PASS for the targeted production repair, with conservative uncertainty retained.**
+The original Concentrix failure was reproduced, corrected through the real API and
+real Edge frontend, and independently evaluated on the locked 40-case set. The
+repair eliminates the false reassurance path for the reproduced SVM-positive
+case without turning statistical patterns or missing evidence into automatic
+fraud accusations.

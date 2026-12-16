@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 import pytest
 from types import SimpleNamespace
 
-from backend import investigation, online_evidence, source_verification, vacancy_page
+from backend import investigation, online_evidence, source_verification, structured_ats, vacancy_page
 from backend.content_risk import Category, assess_content
 from backend.job_extraction import JobInformation
 from backend.main import app
@@ -60,6 +60,84 @@ def test_consented_supplied_portal_page_applies_dynamic_official_provenance(monk
     assert result.vacancy_status == "Official vacancy matched"
     assert result.online.employer_exists_source_id == "web-1" and not result.online.employer_domain
     assert investigation.application_channel(result) == "recognized_recruitment_partner"
+
+
+def test_supplied_verification_url_is_not_advertised_application_channel():
+    source = SimpleNamespace(application_urls=[], selected_url=SimpleNamespace(value="https://jobs.example.org/role/1"),
+                             contact_email=SimpleNamespace(value=None, status="missing_email"), online=None)
+    assert investigation.application_channel(source) == "user_supplied_verification_url"
+
+
+@pytest.mark.parametrize("ats_url", [
+    "https://job-boards.greenhouse.io/acme/jobs/123",
+    "https://jobs.lever.co/acme/role-123",
+    "https://jobs.ashbyhq.com/acme/11111111-1111-4111-8111-111111111111",
+])
+def test_unknown_company_ats_requires_and_accepts_named_corporate_careers_provenance(ats_url):
+    job = JobInformation(company_name="Acme", job_title="Research Engineer")
+    ats_source = online_evidence.PublicSource(id="web-1", url=ats_url, final_url=ats_url, status="parsed")
+    ats_page = vacancy_page.VacancyPage(source_url=ats_url, final_url=ats_url, retrieved_at="2026-12-16",
+                                       redirects=[], format="job_posting", job_title=job.job_title,
+                                       company_name="Acme")
+    corporate_url = "https://acme.com/careers"
+    corporate_source = online_evidence.PublicSource(id="web-2", url=corporate_url, final_url=corporate_url,
+                                                     title="Acme", status="retrieved_no_vacancy")
+    corporate_page = vacancy_page.VacancyPage(source_url=corporate_url, final_url=corporate_url,
+                                              retrieved_at="2026-12-16", redirects=[], format="no_listing")
+    corporate = online_evidence.Retrieved(corporate_source, corporate_page,
+                                          metadata=[{"page_description": "Acme careers and company information."}])
+    result = source_verification._ats_provenance(
+        online_evidence.Retrieved(ats_source, ats_page, "Research Engineer at Acme"),
+        [online_evidence.Retrieved(ats_source, ats_page, "Research Engineer at Acme"), corporate],
+        job, None)
+    assert result == "confirmed_employer_associated"
+    assert "Corporate careers provenance" in corporate_source.findings
+
+
+def test_ats_tenant_name_without_matching_corporate_identity_stays_unconfirmed():
+    job = JobInformation(company_name="Acme", job_title="Research Engineer")
+    ats_url = "https://job-boards.greenhouse.io/acme/jobs/123"
+    ats_source = online_evidence.PublicSource(id="web-1", url=ats_url, final_url=ats_url, status="parsed")
+    ats_page = vacancy_page.VacancyPage(source_url=ats_url, final_url=ats_url, retrieved_at="2026-12-16",
+                                       redirects=[], format="job_posting", job_title=job.job_title,
+                                       company_name="Acme")
+    other_url = "https://other.com/careers"
+    other_source = online_evidence.PublicSource(id="web-2", url=other_url, final_url=other_url,
+                                                title="Other Corporation", status="retrieved_no_vacancy")
+    other = online_evidence.Retrieved(
+        other_source,
+        vacancy_page.VacancyPage(source_url=other_url, final_url=other_url, retrieved_at="2026-12-16",
+                                 redirects=[], format="no_listing"),
+        metadata=[{"page_description": "Other Corporation careers and company information."}],
+    )
+    assert source_verification._ats_provenance(
+        online_evidence.Retrieved(ats_source, ats_page),
+        [online_evidence.Retrieved(ats_source, ats_page), other], job, None
+    ) == "unconfirmed_recruitment_board"
+
+
+def test_structured_ats_seed_continues_to_bounded_corporate_provenance_search(monkeypatch):
+    ats_url = "https://job-boards.greenhouse.io/acme/jobs/123"
+    corporate_url = "https://acme.com/careers"
+    job = JobInformation(company_name="Acme", job_title="Research Engineer")
+    structured = structured_ats.StructuredVacancy(
+        structured_ats.recognize(ats_url), "retrieved", title=job.job_title, employer="Acme",
+        locations=["Remote"], description="Acme Research Engineer responsibilities and qualifications.")
+    corporate = online_evidence.Retrieved(
+        online_evidence.PublicSource(id="", url=corporate_url, final_url=corporate_url,
+                                     title="Acme", status="retrieved_no_vacancy"),
+        vacancy_page.VacancyPage(source_url=corporate_url, final_url=corporate_url,
+                                 retrieved_at="2026-12-16", redirects=[], format="no_listing"),
+        metadata=[{"page_description": "Acme careers and company information."}],
+    )
+    monkeypatch.setattr(online_evidence.structured_ats, "retrieve", lambda url: structured if url == ats_url else None)
+    monkeypatch.setattr(online_evidence, "bounded_calls", lambda entries, operation, *_: [operation(entry) for entry in entries])
+    monkeypatch.setattr(online_evidence, "search", lambda query, **kwargs:
+                        online_evidence.SearchAttempt(query=query, status="results", results=[corporate_url]))
+    monkeypatch.setattr(online_evidence, "download", lambda url: corporate)
+    trace, items = online_evidence.discover(job, None, "Research Engineer", selected=ats_url)
+    assert len(items) == 2  # structured seed plus one deduplicated corporate lead
+    assert trace.queries and all("Acme" in item.query for item in trace.queries)
 
 
 def test_api_requires_online_consent_and_signs_decision(monkeypatch, tmp_path):

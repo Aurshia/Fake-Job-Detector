@@ -28,7 +28,8 @@ Overall = Literal["Verified vacancy — low observed risk", "High fraud risk", "
                   "Employer Verified - Vacancy Unconfirmed", "No Obvious Warning Signs - Verification Incomplete",
                   "Online Verification Unavailable"]
 Channel = Literal["recognized_employer_domain", "recognized_recruitment_partner", "conflicting", "unverified",
-                  "missing", "email_unverified", "email_domain_associated", "published_vacancy_email"]
+                  "missing", "user_supplied_verification_url", "email_unverified", "email_domain_associated",
+                  "published_vacancy_email"]
 StageState = Literal["complete", "partial"]
 
 
@@ -157,6 +158,10 @@ def application_channel(source):
                     source.contact_email.status in {"matching_official_domain", "recognized_recruitment_partner"}):
                 return "email_domain_associated"
             return "email_unverified"
+        if source.selected_url:
+            # A separately supplied URL is verification evidence, not an
+            # application channel advertised by the employer.
+            return "user_supplied_verification_url"
         return "missing"
     if any(link.status == "conflicting" for link in links):
         return "conflicting"
@@ -268,7 +273,10 @@ def decide(extraction, content, source, channel, *, unreadable_image=False):
         record("vacancy_unconfirmed", "An active official vacancy match could not be established.",
                "/source/vacancy_status", "/source/limitations")
 
-    if channel in {"unverified", "missing", "email_unverified", "email_domain_associated"}:
+    if channel == "user_supplied_verification_url":
+        record("supplied_url_not_advertised", "The supplied URL was checked as verification evidence; no application link was extracted from the advertisement.",
+               "/application_channel", "/source/selected_url", "/source/application_urls")
+    if channel in {"unverified", "missing", "user_supplied_verification_url", "email_unverified", "email_domain_associated"}:
         record("channel_unconfirmed", "The advertisement’s application channel could not be confirmed.",
                "/application_channel", "/source/application_urls")
     if source.employer_domain.status in {"conflicting", "unknown", "invalid"}:
@@ -425,6 +433,7 @@ def narration_for(decision, content, source, channel, explanation, partial):
         "conflicting": "The advertised application domain conflicts with the employer.",
         "unverified": "The advertised application channel remains unverified.",
         "missing": "No advertised application link was identified.",
+        "user_supplied_verification_url": "A supplied URL was checked for the vacancy; no advertised application link was identified.",
         "email_unverified": "The advertisement uses email. The mailbox remains unverified.",
         "email_domain_associated": "The employer publishes a contact on the same email domain. The advertised mailbox remains unverified.",
         "published_vacancy_email": "The official vacancy publishes the advertised mailbox. Sender identity remains unverified.",

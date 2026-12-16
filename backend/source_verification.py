@@ -282,6 +282,43 @@ def distinct_context(text, page):
     return len(phrases(clean_untrusted(text)) & phrases(page.description)) >= 6
 
 
+def _corporate_careers_provenance(candidate, job, ats_url):
+    """Validate an ATS board against an independently retrieved careers page.
+
+    The vendor tenant and board slug are intentionally ignored.  The candidate
+    must be HTTPS, non-ATS, careers/navigation-oriented, and contain the
+    claimed employer identity in its own title/body metadata.  A direct link to
+    the ATS is preferred, but a named corporate careers page plus a matching
+    employer name in the structured posting is sufficient when the corporate
+    site renders job links dynamically.
+    """
+    source = candidate.source
+    final = source.final_url or source.url or ""
+    parsed = urlsplit(final)
+    registered = retrieval.registered(parsed.hostname or "")
+    if parsed.scheme != "https" or not registered or registered in retrieval.JOB_BOARDS | retrieval.ATS:
+        return None
+    identity_values = [source.title, candidate.page.company_name if candidate.page else None]
+    identity_values.extend(str(row.get("page_description", "")) for row in (candidate.metadata or [])
+                           if isinstance(row, dict) and row.get("page_description"))
+    identity = " ".join(value for value in identity_values if value)
+    path_label = f"{parsed.path} {source.title}"
+    identity_match = any(same_company(job.company_name, value) for value in identity_values if value)
+    if not online_evidence.NAVIGATION.search(path_label) or not job.company_name or not identity_match:
+        return None
+    target = retrieval.audit_url(ats_url)
+    linked = any(retrieval.audit_url(href) and retrieval.audit_url(href).rstrip("/") == target.rstrip("/")
+                 for href, _label in online_evidence.links(candidate))
+    if linked:
+        reason = "Official careers page links to the supplied recruitment board."
+    else:
+        reason = ("Independent corporate careers page names the claimed employer and the structured vacancy "
+                  "names the same employer; no tenant-name-only trust was used.")
+    source.findings["Corporate careers provenance"] = reason
+    source.findings["Employer existence evidence"] = redact(job.company_name)
+    return reason
+
+
 def _ats_provenance(item, items, job, company):
     """Classify ATS provenance without treating a vendor host as an employer."""
     source, page = item.source, item.page
@@ -301,11 +338,13 @@ def _ats_provenance(item, items, job, company):
     for candidate in items:
         if candidate is item or not candidate.source.final_url:
             continue
-        if check_domain(candidate.source.final_url, company).status not in AUTHORIZED:
-            continue
-        for href, _label in online_evidence.links(candidate):
-            if href and retrieval.audit_url(href) and retrieval.audit_url(href).rstrip("/") == target:
-                return "confirmed_employer_associated"
+        candidate_authorized = check_domain(candidate.source.final_url, company).status in AUTHORIZED
+        if candidate_authorized:
+            for href, _label in online_evidence.links(candidate):
+                if href and retrieval.audit_url(href) and retrieval.audit_url(href).rstrip("/") == target:
+                    return "confirmed_employer_associated"
+        if _corporate_careers_provenance(candidate, job, target):
+            return "confirmed_employer_associated"
     return "unconfirmed_recruitment_board"
 
 
@@ -332,6 +371,12 @@ def assess_discovered(job, text, company, *, use_llm, capture, selected=None, fr
         if not page:
             continue
         source.provenance = _ats_provenance(item, items, job, company)
+        if source.findings.get("Corporate careers provenance"):
+            domain = retrieval.registered(urlsplit(source.final_url or source.url).hostname or "")
+            if domain:
+                trace.employer_domain = trace.employer_domain or domain
+                trace.employer_source_id = trace.employer_source_id or source.id
+                trace.employer_exists_source_id = trace.employer_exists_source_id or source.id
         trail = [page.source_url, *page.redirects, page.final_url]
         government = bool(page.format != "no_listing" and page.job_id and all(
             urlsplit(url).scheme == "https" and urlsplit(url).hostname in NJP_HOSTS for url in trail))

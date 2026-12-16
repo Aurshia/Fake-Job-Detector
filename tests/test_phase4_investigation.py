@@ -58,7 +58,7 @@ def test_selected_conflicting_source_is_not_an_advertised_impersonation(monkeypa
     monkeypatch.setattr(models, "chat", patterned_model)
     monkeypatch.setattr(retrieval, "fetch_job_page", lambda url: fixture_fetch(case, url))
     result = investigation.investigate(investigation.InvestigationRequest(text=case["text"], job_url=case["url"]))
-    assert result.application_channel == "missing" and result.decision.assessment == "Unverified"
+    assert result.application_channel == "user_supplied_verification_url" and result.decision.assessment == "Unverified"
 
 
 def test_explanation_rejects_fabricated_ids_and_preserves_decision(monkeypatch):

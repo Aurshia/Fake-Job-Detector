@@ -169,6 +169,22 @@ def queries_for(job, company, text, *, fraud_screen=False):
     return queries[:6], pakistan
 
 
+def employer_provenance_queries(job, structured):
+    """Return only bounded corporate-careers leads for a supplied ATS vacancy.
+
+    A structured ATS response is already the vacancy seed.  The remaining
+    question is whether the claimed employer is independently associated with
+    that board.  These queries contain no contact details and deliberately do
+    not search for another generic copy of the vacancy.
+    """
+    fallback_name = (getattr(structured, "employer", None) or
+                     getattr(structured, "company_name", None) if structured else None)
+    name = retrieval.safe_terms(job.company_name or fallback_name)
+    if not name:
+        return []
+    return list(dict.fromkeys((f'"{name}" official careers', f'"{name}" corporate careers')))
+
+
 SCAM_REPORT = re.compile(r"\b(?:scam|scammer|fraud|fraudster|impersonat(?:e|ed|ion)|fake recruitment|recruitment fraud|job scam)\b",
                          re.I)
 SCAM_SPECIFIC = re.compile(r"\b(?:job scam|fake recruitment|recruitment fraud|advertisement\s+is\s+false|"
@@ -439,6 +455,9 @@ def discover(job, company, text, selected=None, *, fraud_screen=False):
     # A supplied public ATS vacancy is the strongest retrieval hint.  Fetch its
     # documented JSON representation first and avoid broad search entirely when
     # the structured response is usable.
+    structured_seed = None
+    visited = set()
+    items = []
     if selected:
         structured = structured_ats.retrieve(selected)
         if structured and structured.ok:
@@ -454,10 +473,14 @@ def discover(job, company, text, selected=None, *, fraud_screen=False):
             )
             source.findings["Structured ATS retrieval"] = f"{reference.platform} public endpoint"
             trace.status = "retrieved"
-            trace.sources = [source]
-            trace.discovery_seconds = round(monotonic() - started, 3)
-            return trace, [Retrieved(source, page, clean_untrusted(page.description or ""), [])]
-    queries, pakistan = queries_for(job, company, text, fraud_screen=fraud_screen)
+            structured_seed = Retrieved(source, page, clean_untrusted(page.description or ""), [])
+            items.append(structured_seed)
+            visited.add(selected.rstrip("/"))
+    if structured_seed:
+        queries = employer_provenance_queries(job, structured_seed.page)
+        pakistan = False
+    else:
+        queries, pakistan = queries_for(job, company, text, fraud_screen=fraud_screen)
     if queries:
         observed = bounded_calls(queries, search, deadline, 8)
         trace.queries.extend(result or SearchAttempt(query=query, status="timed_out", error="Search deadline",
@@ -473,7 +496,9 @@ def discover(job, company, text, selected=None, *, fraud_screen=False):
             trace.queries.extend(result or SearchAttempt(query=query, status="timed_out", error="Search deadline",
                                                         provider="auto") for query, result in zip(retry, observed))
     candidates = list(dict.fromkeys(url for attempt in trace.queries for url in attempt.results))
-    seeds = [selected] if selected else []
+    seeds = []
+    if selected and selected.rstrip("/") not in visited:
+        seeds.append(selected)
     if pakistan and job.company_name:
         seeds.append(PSX_DIRECTORY)
     if company:
@@ -481,9 +506,11 @@ def discover(job, company, text, selected=None, *, fraud_screen=False):
         # discovery, but the homepage remains a useful employer-identity source.
         seeds.extend(f"https://{domain}/" for domain in company.careers_domains[:2])
         seeds.extend(f"https://{domain}/" for domain in company.website_domains[:1])
-    candidates = seeds + warning_index_urls(job) + candidates
-    items, visited = [], set()
-
+    # A structured ATS seed plus a bounded corporate-careers search is already
+    # sufficient for provenance. Do not add unrelated mailbox-derived warning
+    # index URLs to that path; general fraud discovery remains enabled for
+    # URL-less investigations.
+    candidates = seeds + ([] if structured_seed else warning_index_urls(job)) + candidates
     def retrieve(urls, limit):
         urls = list(dict.fromkeys(url for href in urls if (url := retrieval.audit_url(href))
                                   and url not in visited))[:min(limit, FETCH_LIMIT - len(visited))]
@@ -496,7 +523,7 @@ def discover(job, company, text, selected=None, *, fraud_screen=False):
             item.source.id = f"web-{len(items) + 1}"
             items.append(item)
 
-    retrieve(candidates, 10)
+    retrieve(candidates, 6 if structured_seed else 10)
     retrieve(warning_links(items), 5)
     for _ in range(3):
         domain = next((host(origin) for item in items if (origin := psx_profile(item, job.company_name))), None)

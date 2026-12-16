@@ -12,6 +12,7 @@ RECOMMENDATIONS = {
     "Online Verification Unavailable": ("Online evidence could not be retrieved. Verify through an independently listed employer contact.", "unverified"),
 }
 CHANNEL_LABELS = {
+    "user_supplied_verification_url": "Supplied URL checked. No advertised application link extracted.",
     "email_unverified": "Email listed. Mailbox unverified.",
     "email_domain_associated": "Email domain associated. Mailbox unverified.",
     "published_vacancy_email": "Mailbox published on the official vacancy. Sender unverified.",

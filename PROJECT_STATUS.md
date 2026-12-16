@@ -323,3 +323,30 @@ inference time. The advisory statistical signal alone reached 0.950 recall with
 zero false positives but is never presented as a fraud verdict. JSON validation
 failures were zero; 17 grounded concerns were accepted and 13 proposals were
 rejected by evidence validation.
+
+## 16 December 2026 SpaceX ATS provenance and supplied-URL repair
+
+Replayed the real Greenhouse listing for **Aerodynamics Engineer (Starship)**
+through the authenticated API and the running Edge/Streamlit frontend. The
+previous 233.4-second result had an unverified employer and reported a missing
+application channel because the separately supplied URL was not distinguished
+from an advertised link. Structured ATS retrieval also returned early, so no
+independent corporate careers provenance was attempted.
+
+The repair continues after Greenhouse/Lever/Ashby retrieval with bounded,
+employer-derived corporate-careers searches. A candidate must be HTTPS,
+non-ATS, careers-oriented and independently name the claimed employer; a tenant
+slug alone cannot confirm provenance. A supplied URL with no extracted
+application link is now reported as `user_supplied_verification_url` and stays
+unconfirmed. The live SpaceX trace found `https://www.spacex.com/careers`,
+confirmed `spacex.com` provenance, and returned **Supported by Public Evidence**,
+**Official vacancy matched**, and **67% (4/6)** evidence checks. Recruiter
+identity and mailbox authenticity remain unverified. The corrected API trace
+took **182.855 s** (extraction 63.323 s, content 73.547 s, source 45.979 s);
+the latest browser receipt took 230.517 s with zero console errors and zero failed
+requests. Receipts and screenshot are in `data/evaluation/space-x/`, and the
+full details are in [SPACEX_VERIFICATION_REPAIR_REPORT.md](SPACEX_VERIFICATION_REPAIR_REPORT.md).
+
+Regression coverage includes unknown employers across Greenhouse, Lever and
+Ashby, tenant-only rejection, supplied-URL channel semantics, and the
+structured-seed continuation path. The complete suite passes **264/264** tests.

@@ -94,7 +94,8 @@ def verification_rows(report, trust):
             "Verification unavailable": "grey"}.get(vacancy, "amber"))
     yield ("Application channel", "channel", CHANNEL_LABELS.get(channel, label(channel)),
            {"recognized_employer_domain": "green", "recognized_recruitment_partner": "green",
-            "published_vacancy_email": "green", "conflicting": "orange", "missing": "grey"}.get(channel, "amber"))
+            "published_vacancy_email": "green", "conflicting": "orange", "missing": "grey",
+            "user_supplied_verification_url": "amber"}.get(channel, "amber"))
     yield ("Recruiter authenticity", "recruiter", label(report["recruiter_authenticity"]), "amber")
     online = source.get("online") or {}
     if online.get("employer_exists_source_id"):

@@ -1,0 +1,555 @@
+{
+  "url": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+  "input_chars": 3471,
+  "events": [
+    {
+      "stage": "extraction",
+      "state": "running"
+    },
+    {
+      "stage": "extraction",
+      "state": "complete"
+    },
+    {
+      "stage": "content",
+      "state": "running"
+    },
+    {
+      "stage": "content",
+      "state": "complete"
+    },
+    {
+      "stage": "source",
+      "state": "running"
+    },
+    {
+      "stage": "source",
+      "state": "complete"
+    },
+    {
+      "stage": "decision",
+      "state": "running"
+    },
+    {
+      "stage": "decision",
+      "state": "complete"
+    },
+    {
+      "stage": "explanation",
+      "state": "running"
+    },
+    {
+      "stage": "explanation",
+      "state": "complete"
+    },
+    {
+      "stage": "report",
+      "state": "complete"
+    }
+  ],
+  "report": {
+    "decision": {
+      "assessment": "Supported by Public Evidence",
+      "rule": "corroborated_public_vacancy",
+      "findings": [
+        {
+          "id": "official_match",
+          "summary": "A matching vacancy was found on an independently recognized source.",
+          "references": [
+            "/source/page/final_url",
+            "/source/comparisons/0",
+            "/source/comparisons/1",
+            "/source/comparisons/3"
+          ]
+        },
+        {
+          "id": "channel_unconfirmed",
+          "summary": "The advertisement’s application channel could not be confirmed.",
+          "references": [
+            "/application_channel",
+            "/source/application_urls"
+          ]
+        },
+        {
+          "id": "public_support",
+          "summary": "The employer and a matching public vacancy have corroborating evidence. Verify the advertised application channel independently.",
+          "references": [
+            "/source/online/employer_domain",
+            "/source/online/public_vacancy_source_id"
+          ]
+        }
+      ]
+    },
+    "extraction": {
+      "job": {
+        "company_name": "SpaceX",
+        "job_title": "Aerodynamics Engineer (Starship)",
+        "location": "Starbase, TX",
+        "employment_type": "permanent",
+        "responsibilities": "Prepare, mesh, run, and post process CFD models\nReview post-flight data and compare to pre-flight estimates\nInterface with responsible engineers, providing them inputs to their designs and ensuring they have a clear understanding of the physical phenomena they are dealing with\nWrite code and scripts in a variety of languages, making sure they share common interfaces and can be part of a mostly automated",
+        "qualifications": null,
+        "job_id": null,
+        "salary": null,
+        "currency": null,
+        "contact_email": "EEOCompliance@spacex.com",
+        "contact_phone": null,
+        "application_urls": [],
+        "claimed_employer_domain": null
+      },
+      "evidence": {
+        "company_name": [
+          {
+            "value": "SpaceX",
+            "quote": "SpaceX",
+            "start": 9,
+            "end": 15,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "job_title": [
+          {
+            "value": "Aerodynamics Engineer (Starship)",
+            "quote": "Aerodynamics Engineer (Starship)",
+            "start": 27,
+            "end": 59,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "location": [
+          {
+            "value": "Starbase, TX",
+            "quote": "Starbase, TX",
+            "start": 70,
+            "end": 82,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "employment_type": [
+          {
+            "value": "permanent",
+            "quote": "permanent",
+            "start": 2588,
+            "end": 2597,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "responsibilities": [
+          {
+            "value": "Prepare, mesh, run, and post process CFD models\nReview post-flight data and compare to pre-flight estimates\nInterface with responsible engineers, providing them inputs to their designs and ensuring they have a clear understanding of the physical phenomena they are dealing with\nWrite code and scripts in a variety of languages, making sure they share common interfaces and can be part of a mostly automated",
+            "quote": "Prepare, mesh, run, and post process CFD models\nReview post-flight data and compare to pre-flight estimates\nInterface with responsible engineers, providing them inputs to their designs and ensuring they have a clear understanding of the physical phenomena they are dealing with\nWrite code and scripts in a variety of languages, making sure they share common interfaces and can be part of a mostly automated",
+            "start": 1279,
+            "end": 1685,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ],
+        "contact_email": [
+          {
+            "value": "EEOCompliance@spacex.com",
+            "quote": "EEOCompliance@spacex.com",
+            "start": 3445,
+            "end": 3469,
+            "basis": "explicit",
+            "method": "pattern"
+          }
+        ]
+      },
+      "status": "complete",
+      "warnings": [
+        "Discarded 1 model fields that failed source or field-context checks."
+      ],
+      "model": "qwen2.5:3b-instruct",
+      "input_chars": 3471,
+      "chunks": 1,
+      "model_attempts": 1,
+      "json_failures": 0,
+      "schema_failures": 0,
+      "seconds": 63.276
+    },
+    "content": {
+      "content_risk": "Low observed risk",
+      "vacancy_authenticity": "unverified",
+      "indicators": [],
+      "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+      "analysis_status": "complete",
+      "warnings": [],
+      "model": "qwen3.5:4b",
+      "input_chars": 3471,
+      "sections": 1,
+      "model_attempts": 1,
+      "model_seconds": 64.695,
+      "seconds": 73.546,
+      "learned_signal": {
+        "status": "available",
+        "label": "no_pattern_detected",
+        "model": "tfidf_linear_svm",
+        "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+        "decision_value": -0.8241592988441175,
+        "threshold": -0.43150113441366733
+      },
+      "contextual_concerns": [],
+      "contextual_proposals": 0,
+      "contextual_accepted": 0,
+      "contextual_rejected": 0
+    },
+    "source": {
+      "claimed_employer": "SpaceX",
+      "registry_record": null,
+      "employer_domain": {
+        "value": null,
+        "hostname": null,
+        "status": "missing",
+        "reason": "No domain was provided."
+      },
+      "application_urls": [],
+      "selected_url": {
+        "value": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+        "hostname": "job-boards.greenhouse.io",
+        "status": "unknown",
+        "reason": "No independently established relationship with the claimed employer."
+      },
+      "contact_email": {
+        "value": "EEOCompliance@spacex.com",
+        "hostname": "spacex.com",
+        "status": "unknown_relationship",
+        "reason": "There is insufficient information to compare this email domain."
+      },
+      "vacancy_status": "Official vacancy matched",
+      "page": {
+        "source_url": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+        "final_url": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+        "retrieved_at": "2026-12-16T14:59:53.814027+00:00",
+        "redirects": [],
+        "format": "job_posting",
+        "job_title": "Aerodynamics Engineer (Starship)",
+        "company_name": "SpaceX",
+        "job_id": "8945991002",
+        "locations": [
+          "Starbase, TX"
+        ],
+        "description": "SpaceX was founded under the belief that a future where humanity is out exploring the stars is fundamentally more exciting than one where we are not. Today SpaceX is actively developing the technologies to make this possible, with the ultimate goal of enabling human life on Mars.\nAERODYNAMICS ENGINEER (STARSHIP)\nThe Starship Aerodynamics team is responsible for predicting the aerodynamics and aerothermal environments booster and ship experience during all phases of their missions. Aerodynamics engineers use engineering models, simulations and wind-tunnel testing in order to provide the most accurate predictions ahead of flight validation. The team works closely with the GNC (guidance, navigation, and control) team to enable them to safely land and recover both Starship stages once their mission is accomplished. Moreover the team supports engineers responsible for vehicle structures during their design efforts. Aerodynamics engineers are expected to have a clear understanding of the flow fields experienced by our vehicles through the various flight regimes, from subsonic through hypersonic, and apply this understanding while they operate our prediction tools.\nRESPONSIBILITIES:\nPrepare, mesh, run, and post process CFD models\nReview post-flight data and compare to pre-flight estimates\nInterface with responsible engineers, providing them inputs to their designs and ensuring they have a clear understanding of the physical phenomena they are dealing with\nWrite code and scripts in a variety of languages, making sure they share common interfaces and can be part of a mostly automated workflow\nBASIC QUALIFICATIONS:\nBachelor’s degree in an engineering discipline\nPREFERRED SKILLS & EXPERIENCE\nMaster's degree in aerospace or mechanical engineering\nExperience with lower-order, engineering-level analysis tools\nProficiency creating watertight 3D models and CFD grids, running CFD on Linux/Unix systems, and post-processing data with Tecplot or ParaView\nExperience with solvers used by NASA for entry vehicles, e.g. FUN3D, Loci/CHEM, DPLR\nExperimental testing experience\nData processing and analysis in MATLAB or Python\nStrong background in external, compressible fluid dynamics\nSelf-motivated, with strong organizational, communication and documentation skills\nADDITIONAL REQUIREMENTS:\nMust be willing to work extended hours and/or weekends as needed\nITAR REQUIREMENTS:\nTo conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR\nhere\n.\nSpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.\nApplicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to\nEEOCompliance@spacex.com\n.",
+        "sections": {
+          "responsibilities": "Prepare, mesh, run, and post process CFD models\nReview post-flight data and compare to pre-flight estimates\nInterface with responsible engineers, providing them inputs to their designs and ensuring they have a clear understanding of the physical phenomena they are dealing with\nWrite code and scripts in a variety of languages, making sure they share common interfaces and can be part of a mostly automated workflow",
+          "qualifications": "Bachelor’s degree in an engineering discipline\nPREFERRED SKILLS & EXPERIENCE\nMaster's degree in aerospace or mechanical engineering\nExperience with lower-order, engineering-level analysis tools\nProficiency creating watertight 3D models and CFD grids, running CFD on Linux/Unix systems, and post-processing data with Tecplot or ParaView\nExperience with solvers used by NASA for entry vehicles, e.g. FUN3D, Loci/CHEM, DPLR\nExperimental testing experience\nData processing and analysis in MATLAB or Python\nStrong background in external, compressible fluid dynamics\nSelf-motivated, with strong organizational, communication and documentation skills\nADDITIONAL REQUIREMENTS:\nMust be willing to work extended hours and/or weekends as needed\nITAR REQUIREMENTS:\nTo conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR\nhere\n.\nSpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis "
+        },
+        "employment_type": null,
+        "salary": null,
+        "currency": null,
+        "contact_email": null,
+        "valid_through": null,
+        "expired": false,
+        "issue": null,
+        "parse_status": "parsed"
+      },
+      "comparisons": [
+        {
+          "field": "job_title",
+          "relation": "match",
+          "ad_evidence": "Aerodynamics Engineer (Starship)",
+          "source_evidence": "Aerodynamics Engineer (Starship)",
+          "method": "deterministic"
+        },
+        {
+          "field": "company_name",
+          "relation": "match",
+          "ad_evidence": "SpaceX",
+          "source_evidence": "SpaceX",
+          "method": "deterministic"
+        },
+        {
+          "field": "job_id",
+          "relation": "missing",
+          "ad_evidence": null,
+          "source_evidence": "8945991002",
+          "method": "deterministic"
+        },
+        {
+          "field": "location",
+          "relation": "match",
+          "ad_evidence": "Starbase, TX",
+          "source_evidence": "Starbase, TX",
+          "method": "deterministic"
+        },
+        {
+          "field": "responsibilities",
+          "relation": "match",
+          "ad_evidence": "Prepare, mesh, run, and post process CFD models",
+          "source_evidence": "Prepare, mesh, run, and post process CFD models",
+          "method": "local_model"
+        },
+        {
+          "field": "qualifications",
+          "relation": "match",
+          "ad_evidence": "Bachelor’s degree in an engineering discipline\nPREFERRED SKILLS & EXPERIENCE\nMaster's degree in aerospace or mechanical engineering\nExperience with lower-order, engineering-level analysis tools\nProficiency creating watertight 3D models and CFD grids, running CFD on Linux/Unix systems, and post-processing data with Tecplot or ParaView\nExperience with solvers used by NASA for entry vehicles, e.g. FUN3D, Loci/CHEM, DPLR\nExperimental testing experience\nData processing and analysis in MATLAB or Python\nStrong background in external, compressible fluid dynamics\nSelf-motivated, with strong organizational, communication and documentation skills\nADDITIONAL REQUIREMENTS:\nMust be willing to work extended hours and/or weekends as needed\nITAR REQUIREMENTS:\nTo conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR\nhere\n.\nSpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis ",
+          "source_evidence": "Bachelor’s degree in an engineering discipline\nPREFERRED SKILLS & EXPERIENCE\nMaster's degree in aerospace or mechanical engineering\nExperience with lower-order, engineering-level analysis tools\nProficiency creating watertight 3D models and CFD grids, running CFD on Linux/Unix systems, and post-processing data with Tecplot or ParaView\nExperience with solvers used by NASA for entry vehicles, e.g. FUN3D, Loci/CHEM, DPLR\nExperimental testing experience\nData processing and analysis in MATLAB or Python\nStrong background in external, compressible fluid dynamics\nSelf-motivated, with strong organizational, communication and documentation skills\nADDITIONAL REQUIREMENTS:\nMust be willing to work extended hours and/or weekends as needed\nITAR REQUIREMENTS:\nTo conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR\nhere\n.\nSpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis ",
+          "method": "deterministic"
+        },
+        {
+          "field": "application_instructions",
+          "relation": "missing",
+          "ad_evidence": null,
+          "source_evidence": null,
+          "method": "deterministic"
+        },
+        {
+          "field": "employment_type",
+          "relation": "missing",
+          "ad_evidence": "permanent",
+          "source_evidence": null,
+          "method": "deterministic"
+        },
+        {
+          "field": "salary",
+          "relation": "missing",
+          "ad_evidence": null,
+          "source_evidence": null,
+          "method": "deterministic"
+        },
+        {
+          "field": "contact_information",
+          "relation": "missing",
+          "ad_evidence": "EEOCompliance@spacex.com",
+          "source_evidence": null,
+          "method": "deterministic"
+        }
+      ],
+      "limitations": [
+        "A page or email domain match cannot establish recruiter identity or sender authenticity.",
+        "The claimed employer could not be identified in the local registry."
+      ],
+      "extraction_status": "complete",
+      "model_status": "complete",
+      "model_rejections": 0,
+      "extraction_seconds": 0.0,
+      "retrieval_seconds": 13.172,
+      "comparison_seconds": 32.805,
+      "seconds": 45.978,
+      "online": {
+        "status": "validated",
+        "queries": [
+          {
+            "query": "\"SpaceX\" official careers",
+            "status": "results",
+            "results": [
+              "https://www.spacex.com/careers",
+              "https://www.spacex.com/careers/jobs?programs=Corporate",
+              "https://www.linkedin.com/company/spacex/jobs"
+            ],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"SpaceX\" corporate careers",
+            "status": "empty",
+            "results": [],
+            "error": null,
+            "provider": "bing"
+          },
+          {
+            "query": "\"SpaceX\" corporate careers",
+            "status": "timed_out",
+            "results": [],
+            "error": "Search deadline",
+            "provider": "auto"
+          }
+        ],
+        "sources": [
+          {
+            "id": "web-1",
+            "url": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+            "final_url": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+            "title": "Aerodynamics Engineer (Starship)",
+            "status": "matching_official_vacancy",
+            "excerpt": "SpaceX was founded under the belief that a future where humanity is out exploring the stars is fundamentally more exciting than one where we are not. Today SpaceX is actively developing the technologies to make this possible, with the ultimate goal of enabling human life on Mars.\nAERODYNAMICS ENGINEER (STARSHIP)\nThe Starship Aerodynamics team is responsible for predicting the aerodynamics and aerothermal environments booster and ship experience during all phases of their missions. Aerodynamics engineers use engineering models, simulations and wind-tunnel testing in order to provide the most accurate predictions ahead of flight validation. The",
+            "findings": {
+              "Structured ATS retrieval": "greenhouse public endpoint",
+              "Official domain attribution": "job-boards.greenhouse.io",
+              "Official recruitment information": "Aerodynamics Engineer (Starship)",
+              "Application channel evidence": "The employer publishes a contact at the advertised email domain.",
+              "Official vacancy confirmation": "Aerodynamics Engineer (Starship)"
+            },
+            "error": null,
+            "retrieved_at": "2026-12-16T14:59:53.814027+00:00",
+            "platform": "greenhouse",
+            "board_id": "spacex",
+            "vacancy_id": "8945991002",
+            "structured_endpoint": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8945991002",
+            "provenance": "confirmed_employer_associated"
+          },
+          {
+            "id": "web-2",
+            "url": "https://www.spacex.com/careers",
+            "final_url": "https://www.spacex.com/careers",
+            "title": "SpaceX",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "Independent corporate careers page names the claimed employer and the structured vacancy names the same employer; no tenant-name-only trust was used.\nSpaceX",
+            "findings": {
+              "Corporate careers provenance": "Independent corporate careers page names the claimed employer and the structured vacancy names the same employer; no tenant-name-only trust was used.",
+              "Employer existence evidence": "SpaceX"
+            },
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T15:00:05.266558+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-3",
+            "url": "https://www.spacex.com/careers/jobs?programs=Corporate",
+            "final_url": "https://www.spacex.com/careers/jobs?programs=Corporate",
+            "title": "SpaceX",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "",
+            "findings": {},
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T15:00:05.293071+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          },
+          {
+            "id": "web-4",
+            "url": "https://www.linkedin.com/company/spacex/jobs",
+            "final_url": "https://www.linkedin.com/company/spacex/jobs",
+            "title": "SpaceX: Jobs | LinkedIn",
+            "status": "retrieved_no_vacancy",
+            "excerpt": "",
+            "findings": {},
+            "error": "The retrieved page did not establish a specific vacancy.",
+            "retrieved_at": "2026-12-16T15:00:05.883504+00:00",
+            "platform": null,
+            "board_id": null,
+            "vacancy_id": null,
+            "structured_endpoint": null,
+            "provenance": null
+          }
+        ],
+        "employer_domain": "spacex.com",
+        "employer_source_id": "web-2",
+        "employer_exists_source_id": "web-2",
+        "public_vacancy_source_id": "web-1",
+        "official_vacancy_source_id": "web-1",
+        "email_association_source_id": "web-1",
+        "mailbox_source_id": null,
+        "documented_scam_source_id": null,
+        "discovery_seconds": 13.172
+      }
+    },
+    "application_channel": "email_domain_associated",
+    "recruiter_authenticity": "unverified",
+    "explanation": {
+      "text": "A matching vacancy was found on an independently recognized source. The advertisement’s application channel could not be confirmed. The employer and a matching public vacancy have corroborating evidence. Verify the advertised application channel independently. Recruiter identity and email sender authenticity remain unverified.",
+      "method": "deterministic",
+      "status": "disabled",
+      "ordered_ids": [
+        "official_match",
+        "channel_unconfirmed",
+        "public_support"
+      ],
+      "next_steps": [
+        "Open the employer’s careers site independently and use its published application instructions.",
+        "Confirm the recruiter through a contact published by the employer before sharing personal information."
+      ]
+    },
+    "stages": {
+      "extraction": {
+        "state": "complete",
+        "seconds": 63.323
+      },
+      "content": {
+        "state": "complete",
+        "seconds": 73.547
+      },
+      "source": {
+        "state": "complete",
+        "seconds": 45.979
+      },
+      "decision": {
+        "state": "complete",
+        "seconds": 0.001
+      },
+      "explanation": {
+        "state": "complete",
+        "seconds": 0.001
+      }
+    },
+    "partial": false,
+    "limitations": [
+      "Discarded 1 model fields that failed source or field-context checks.",
+      "A page or email domain match cannot establish recruiter identity or sender authenticity.",
+      "The claimed employer could not be identified in the local registry."
+    ],
+    "model_calls": {
+      "extraction": 1,
+      "content": 1,
+      "source": 1,
+      "decision": 0,
+      "explanation": 0
+    },
+    "seconds": 182.855,
+    "input_review": null,
+    "corrected_text": null,
+    "narration": "Confirm the application channel through the employer before applying. Overall assessment. Supported by Public Evidence. Content assessment. Low observed risk. Vacancy status. Official vacancy matched. The employer publishes a contact on the same email domain. The advertised mailbox remains unverified. Recruiter identity and email sender authenticity remain unverified. Open the employer’s careers site independently and use its published application instructions. Confirm the recruiter through a contact published by the employer before sharing personal information.",
+    "narration_token": "Q29uZmlybSB0aGUgYXBwbGljYXRpb24gY2hhbm5lbCB0aHJvdWdoIHRoZSBlbXBsb3llciBiZWZvcmUgYXBwbHlpbmcuIE92ZXJhbGwgYXNzZXNzbWVudC4gU3VwcG9ydGVkIGJ5IFB1YmxpYyBFdmlkZW5jZS4gQ29udGVudCBhc3Nlc3NtZW50LiBMb3cgb2JzZXJ2ZWQgcmlzay4gVmFjYW5jeSBzdGF0dXMuIE9mZmljaWFsIHZhY2FuY3kgbWF0Y2hlZC4gVGhlIGVtcGxveWVyIHB1Ymxpc2hlcyBhIGNvbnRhY3Qgb24gdGhlIHNhbWUgZW1haWwgZG9tYWluLiBUaGUgYWR2ZXJ0aXNlZCBtYWlsYm94IHJlbWFpbnMgdW52ZXJpZmllZC4gUmVjcnVpdGVyIGlkZW50aXR5IGFuZCBlbWFpbCBzZW5kZXIgYXV0aGVudGljaXR5IHJlbWFpbiB1bnZlcmlmaWVkLiBPcGVuIHRoZSBlbXBsb3llcuKAmXMgY2FyZWVycyBzaXRlIGluZGVwZW5kZW50bHkgYW5kIHVzZSBpdHMgcHVibGlzaGVkIGFwcGxpY2F0aW9uIGluc3RydWN0aW9ucy4gQ29uZmlybSB0aGUgcmVjcnVpdGVyIHRocm91Z2ggYSBjb250YWN0IHB1Ymxpc2hlZCBieSB0aGUgZW1wbG95ZXIgYmVmb3JlIHNoYXJpbmcgcGVyc29uYWwgaW5mb3JtYXRpb24u.4a17069ca5aff5439f9be3d5444cd8c09ab8d2af6468f81dcf79735261bde0ea",
+    "archive_signature": "66a7a77c42d460bb48ac4a56e91bf1584becbddba40da7667a93b5b11f205dd3",
+    "investigation_id": "3308f5ab-1de5-4a3e-88d0-f44f74b1fc0a",
+    "investigated_at": "2026-12-16T14:57:35.872292Z",
+    "submitted": {
+      "text": "Company: SpaceX\nJob title: Aerodynamics Engineer (Starship)\nLocation: Starbase, TX\n\nSpaceX was founded under the belief that a future where humanity is out exploring the stars is fundamentally more exciting than one where we are not. Today SpaceX is actively developing the technologies to make this possible, with the ultimate goal of enabling human life on Mars.\nAERODYNAMICS ENGINEER (STARSHIP)\nThe Starship Aerodynamics team is responsible for predicting the aerodynamics and aerothermal environments booster and ship experience during all phases of their missions. Aerodynamics engineers use engineering models, simulations and wind-tunnel testing in order to provide the most accurate predictions ahead of flight validation. The team works closely with the GNC (guidance, navigation, and control) team to enable them to safely land and recover both Starship stages once their mission is accomplished. Moreover the team supports engineers responsible for vehicle structures during their design efforts. Aerodynamics engineers are expected to have a clear understanding of the flow fields experienced by our vehicles through the various flight regimes, from subsonic through hypersonic, and apply this understanding while they operate our prediction tools.\nRESPONSIBILITIES:\nPrepare, mesh, run, and post process CFD models\nReview post-flight data and compare to pre-flight estimates\nInterface with responsible engineers, providing them inputs to their designs and ensuring they have a clear understanding of the physical phenomena they are dealing with\nWrite code and scripts in a variety of languages, making sure they share common interfaces and can be part of a mostly automated workflow\nBASIC QUALIFICATIONS:\nBachelor’s degree in an engineering discipline\nPREFERRED SKILLS & EXPERIENCE\nMaster's degree in aerospace or mechanical engineering\nExperience with lower-order, engineering-level analysis tools\nProficiency creating watertight 3D models and CFD grids, running CFD on Linux/Unix systems, and post-processing data with Tecplot or ParaView\nExperience with solvers used by NASA for entry vehicles, e.g. FUN3D, Loci/CHEM, DPLR\nExperimental testing experience\nData processing and analysis in MATLAB or Python\nStrong background in external, compressible fluid dynamics\nSelf-motivated, with strong organizational, communication and documentation skills\nADDITIONAL REQUIREMENTS:\nMust be willing to work extended hours and/or weekends as needed\nITAR REQUIREMENTS:\nTo conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR\nhere\n.\nSpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.\nApplicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to\nEEOCompliance@spacex.com\n.",
+      "job_url": "https://job-boards.greenhouse.io/spacex/jobs/8945991002",
+      "explain_with_ai": false,
+      "input_review": null,
+      "retrieve_public_source": true,
+      "online_confirmed": true
+    },
+    "verification": {
+      "recommendation": "Confirm the application channel through the employer before applying.",
+      "level": "unverified",
+      "employer": "Known official domain",
+      "confirmed": 4,
+      "applicable": 6,
+      "percent": 67,
+      "checks": [
+        {
+          "name": "Employer domain",
+          "confirmed": true,
+          "details": "Independent public source attributes spacex.com."
+        },
+        {
+          "name": "Vacancy evidence",
+          "confirmed": true,
+          "details": "Official vacancy matched"
+        },
+        {
+          "name": "Employer existence",
+          "confirmed": true,
+          "details": "An independent public record names this employer."
+        },
+        {
+          "name": "Application channel",
+          "confirmed": false,
+          "details": "Email domain associated. Mailbox unverified."
+        },
+        {
+          "name": "Advertised email domain",
+          "confirmed": true,
+          "details": "A published employer contact uses this email domain. The advertised mailbox remains unverified."
+        },
+        {
+          "name": "Recruiter identity",
+          "confirmed": false,
+          "details": "Who sent the advertisement could not be verified."
+        }
+      ]
+    },
+    "discovery": null
+  }
+}

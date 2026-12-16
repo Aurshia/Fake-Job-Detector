@@ -48,9 +48,9 @@ def run(spoken=False):
         field.fill(corrected)
         field.press("Tab")
         page.get_by_role("button", name="Investigate Job", exact=True).click()
-        result = page.locator(".js-investigation")
+        result = page.locator(".js-report-dashboard")
         result.get_by_text("High fraud risk", exact=True).wait_for(timeout=180000)
-        report = downloaded(page, "Download investigation JSON")
+        report = downloaded(page, "Export Report")
         assert report["input_review"]["kind"] == "audio" and report["corrected_text"] == corrected
         assert report["input_review"]["original_text"] == original
         assert report["input_review"]["segments"] and "registration fee" in report["content"]["indicators"][0]["evidence"][0]["excerpt"]

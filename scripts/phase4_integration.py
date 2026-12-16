@@ -108,10 +108,10 @@ def browser(base, screenshots):
         page.get_by_text("Advanced analysis", exact=True).click()
         text = page.get_by_role("textbox", name="Advertisement text")
         url = page.get_by_role("textbox", name="Public job URL (optional)")
-        summary = page.locator("dl.js-investigation")
+        summary = page.locator(".js-report-dashboard")
 
         def summary_value(label):
-            return summary.locator(".js-assessment").filter(has=page.get_by_text(label, exact=True)).locator("dd")
+            return summary.locator(".js-verification-row").filter(has=page.get_by_text(label, exact=True)).locator("dd")
 
         results = {}
         for name, ad, source, expected in (
@@ -120,28 +120,34 @@ def browser(base, screenshots):
         ):
             text.fill(ad)
             url.fill(source)
+            online = page.get_by_role("checkbox", name="Online investigation", exact=True)
+            if online.is_checked() != bool(source):
+                online.press("Space")
             start = perf_counter()
             action.click()
             page.get_by_text("Investigating job", exact=True).wait_for(timeout=20_000)
             if name == "fee-with-vacancy":
                 page.get_by_text("Extracting job details · Running", exact=True).wait_for(timeout=20_000)
-            summary_value("Overall assessment").get_by_text(expected, exact=True).wait_for(timeout=240_000)
+            assessment = summary.locator(".js-trust-panel h3")
+            summary.get_by_role("heading", name=expected, exact=True).wait_for(timeout=240_000)
             rendered = round(perf_counter() - start, 3)
-            result = InvestigationReport.model_validate(downloaded(page, "Download investigation JSON"))
+            result = InvestigationReport.model_validate(downloaded(page, "Export Report"))
             assert result.decision.assessment == expected
             assert result.extraction.input_chars == len(ad) and result.recruiter_authenticity == "unverified"
-            assert summary_value("Vacancy status").inner_text() == result.source.vacancy_status
+            assert summary_value("Vacancy authenticity").inner_text() == result.source.vacancy_status
             assert summary_value("Recruiter authenticity").inner_text() == "Unverified"
             assert summary.get_by_text("Recruiter authenticity", exact=True).is_visible()
             assert page.get_by_role("heading", name="Recommended next steps").is_visible()
             if name == "fee-with-vacancy":
                 quote = result.content.indicators[0].evidence[0].excerpt
+                page.get_by_text("Fraud indicator evidence", exact=True).click()
                 assert page.get_by_text(quote, exact=True).is_visible()
                 assert result.source.page.job_id == "10601162"
+                page.get_by_text("Official source evidence", exact=True).click()
                 page.get_by_text("Retrieved evidence", exact=True).click()
                 assert page.get_by_role("link", name="Open official vacancy source").get_attribute("href") == AMAZON_URL
             else:
-                assert not result.source.page and summary_value("Overall assessment").inner_text() == expected
+                assert not result.source.page and assessment.inner_text() == expected
             screenshot = screenshots / f"{name}.png"
             summary.evaluate("(node) => node.scrollIntoView({block: 'start'})")
             page.screenshot(path=screenshot, full_page=True, animations="disabled")

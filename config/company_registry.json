@@ -10,12 +10,14 @@
     ],
     "careers_domains": [
       "careers.microsoft.com",
-      "apply.careers.microsoft.com"
+      "apply.careers.microsoft.com",
+      "jobs.careers.microsoft.com"
     ],
     "partners": [],
     "sources": [
       "https://www.microsoft.com/en-us",
-      "https://careers.microsoft.com/v2/global/en/home.html"
+      "https://careers.microsoft.com/v2/global/en/home.html",
+      "https://jobs.careers.microsoft.com/"
     ],
     "verified_on": "2026-12-04",
     "notes": "No independently confirmed third-party recruitment tenant or partner email domain recorded."

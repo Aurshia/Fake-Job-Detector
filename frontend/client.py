@@ -1,5 +1,6 @@
 import json
 import os
+from urllib.parse import urlsplit
 
 import httpx
 from dotenv import load_dotenv
@@ -20,6 +21,18 @@ def options():
     }
 
 
+def local_api_url(path):
+    try:
+        target = urlsplit(API)
+        if (target.scheme not in {"http", "https"} or target.hostname not in {"127.0.0.1", "localhost", "::1"}
+                or target.username is not None or target.password is not None or target.query or target.fragment
+                or target.path not in {"", "/"}):
+            raise ValueError
+    except ValueError as error:
+        raise ApiError("Configure the JobShield API on this computer before connecting.") from error
+    return API.rstrip("/") + path
+
+
 def check(response):
     if response.is_error:
         try:
@@ -31,20 +44,24 @@ def check(response):
 
 def request(method, path, **kwargs):
     try:
-        response = httpx.request(method, f"{API}{path}", **(options() | kwargs))
+        response = httpx.request(method, local_api_url(path), **(options() | kwargs))
         check(response)
         return True if response.status_code == 204 else response.json()
     except (httpx.HTTPError, ValueError) as error:
         raise ApiError("Could not reach the JobShield API. Check that the backend is running.") from error
 
 
-def spoken_report(token):
+def binary_request(method, path, **kwargs):
     try:
-        response = httpx.request("POST", f"{API}/api/report/audio", json={"token": token}, **options())
+        response = httpx.request(method, local_api_url(path), **(options() | kwargs))
         check(response)
-        return response.content
+        return response.content, response.headers["content-type"]
     except httpx.HTTPError as error:
-        raise ApiError("Could not reach the local speech service.") from error
+        raise ApiError("Could not reach the local service.") from error
+
+
+def spoken_report(token):
+    return binary_request("POST", "/api/report/audio", json={"token": token})[0]
 
 
 def investigate(kind, data, on_progress):
@@ -53,7 +70,7 @@ def investigate(kind, data, on_progress):
 
 def streamed_report(path, data, on_progress):
     try:
-        with httpx.stream("POST", f"{API}{path}", params={"stream": "true"},
+        with httpx.stream("POST", local_api_url(path), params={"stream": "true"},
                           json=data, **options()) as response:
             if response.is_error:
                 response.read()

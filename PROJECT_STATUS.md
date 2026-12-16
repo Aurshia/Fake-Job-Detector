@@ -1,5 +1,18 @@
 # Project status
 
+## Final university project acceptance
+
+The final title is **JobShield — A Local Multimodal AI Recruitment Fraud Investigation Assistant**. Checkpoint `7cf89a2` preserves the working tree before this assignment. The application uses the selected Qwen 2.5 3B Instruct, Tesseract, Whisper Tiny English, and Windows System.Speech. This assignment added bounded provider fallback, public-portal parsing and scoped provenance, separate evidence statuses, explicit API consent, indirect fraud rules, and complete-report validation before saving. Existing models and earlier reports were preserved.
+
+Final evidence and measured limitations are recorded in the following documents. Earlier phase notes below remain historical snapshots.
+
+- [Project report and architecture](FINAL_PROJECT_REPORT.md)
+- [Real-world evaluation](FINAL_REAL_WORLD_EVALUATION.md)
+- [Final acceptance](FINAL_ACCEPTANCE_TEST_REPORT.md)
+- [Performance](FINAL_PERFORMANCE_REPORT.md)
+- [Security and privacy](FINAL_SECURITY_REPORT.md)
+- [Startup and demonstration](README.md)
+
 ## Phase 1 — Repository and environment
 
 The working directory was empty and had no Git metadata. There was no existing functionality to migrate. The original attachment and latest requirements were consolidated in PROJECT_SPEC.md.
@@ -177,3 +190,103 @@ Whisper Tiny English runs locally with CTranslate2 CPU INT8. In 17 synthetic aud
 
 Windows speech synthesis rendered the validated report in a browser-tested WAV player. The unified desk offers Text, Image and Audio, and the registry now includes 16 records. The Windows launcher passed its service and dependency checks. Four final live text browser cases and the spoken recruiter-message workflow passed. The complete suite passed 178/178 tests. [Phase 8 report](PHASE_8_TEST_REPORT.md) · [Final project report](FINAL_PROJECT_REPORT.md)
 
+## Final integrated validation
+
+The final serial API evaluation completed 55 primary cases plus supplemental and ATS follow-up cohorts using actual local Qwen inference and public retrieval. The public holdout recovered 165/165 scored fields and 152/152 expected present fields, matched 18/37 publisher vacancies, produced zero fabricated missing fields, and recorded zero false high-risk accusations on the applicable public set. The current expanded regression suite passes **204 tests**. Microsoft Edge passed desktop and 390 px mobile checks, four text investigations, the original Virtual Achievers screenshot, image preview and QR confirmation, authorized audio with correction and spoken playback, and Case Files save, search, filter, export, reinvestigation, restart persistence, and deletion. The final status is **PASS WITH DOCUMENTED LIMITATIONS**. See [final acceptance](FINAL_ACCEPTANCE_TEST_REPORT.md), [real-world evaluation](FINAL_REAL_WORLD_EVALUATION.md), [performance](FINAL_PERFORMANCE_REPORT.md), and [security](FINAL_SECURITY_REPORT.md).
+
+## 12 December 2026 verification-pipeline improvement
+
+The frozen evaluation was reviewed across all 60 saved case traces rather than by tuning one employer. Of 28 generic `Unverified` assessments, an automated trace classifier found 12 retrieval failures (HTTP/access or unreadable pages), 6 decision-logic cases where a validated public vacancy was not surfaced as an assessment, 1 readable-page parser miss and 9 cases with genuinely insufficient public information. Overlapping symptoms were recorded separately: 23 cases retrieved a page without a parsed vacancy, 14 included inaccessible sources, 21 included provider timeouts and 6 had rejected semantic proposals.
+
+The general fixes add domain-scoped and job-reference search variants, prioritize known careers hosts as retrieval seeds, treat readable employer identity as separate existence evidence without authorizing a vacancy, parse recruitment pages that have headings but no JobPosting metadata, and expose conservative assessments for employer support, incomplete public verification and unavailable online retrieval. Serious content indicators still take precedence. The default Qwen model, local-only retrieval, evidence coverage calculation and registry safeguards are unchanged.
+
+A stratified live post-change run through the authenticated API used seven real frozen advertisements. Four matching public vacancies returned **Supported by Public Evidence**, the Microsoft employer-only case returned **Employer Verified - Vacancy Unconfirmed**, and two cases with no concrete warning signs returned **No Obvious Warning Signs - Verification Incomplete**. The two safeguard checks remained **Unverified** for a no-evidence case and **High fraud risk** for an explicit registration-fee request. The full regression suite passes **210 tests** after adding the readable-page and decision-state regressions. Live frontend execution produced `data/evaluation/root-cause/frontend-1-online.png`; API timings and search receipts are in `data/evaluation/verification-improvement-after.json`. [Verification improvement report](VERIFICATION_IMPROVEMENT_REPORT.md)
+
+## 12 December 2026 root-cause investigation
+
+The new private Microsoft `200070285` paste was not present in the repository or attachment files, so it was not represented as an exact replay. A 5,608-character regression built from the frozen Microsoft advert and the supplied fields was submitted through the current authenticated API and the real Edge frontend. The current path preserved Microsoft, Senior Technical Program Manager, job number 200070285, Redmond, Full-Time and salary. The supplied Microsoft URL returned a generic careers shell after redirect. Bounded discovery then retrieved a readable LinkedIn listing with equivalent title and location, producing **Supported by Public Evidence** while keeping official vacancy and recruiter identity unverified.
+
+The investigation confirmed a real long-ad chunk-merge weakness that could discard fields when later chunks proposed a different grounded value. Candidate scoring now preserves the strongest whole-ad-supported value while retaining abstention on ties. Official Microsoft host recognition, discovery fallback after an empty supplied page, misleading “No page retrieved” dashboard wording, and conservative title/location normalization were also corrected. The full suite passes **207 tests**, including three new regression tests. [Root-cause and resolution report](ROOT_CAUSE_AND_RESOLUTION_REPORT.md)
+
+## 13 December 2026 structured ATS retrieval
+
+Added safe, public structured retrieval for Greenhouse, Lever, Ashby and SmartRecruiters, plus conservative Workday recognition with ordinary-page fallback. Direct usable ATS URLs bypass general search; each source records the platform, board/tenant ID, vacancy ID, endpoint and employer-provenance state. Vendor hosts are never treated as employer authorization without a registry scope or official careers-link chain. The unified decision now reports **Supported by Public Evidence** when a matching structured vacancy is found but the submitted advertisement is too short for a complete content-risk assessment, while preserving the limitation and recruiter-identity abstention.
+
+Live receipts: `data/evaluation/ats-live-smoke.json`. Browser receipt and screenshot: `data/evaluation/ats-browser/result.json` and `data/evaluation/ats-browser/greenhouse-investigation.png`. The complete regression suite passes **213 tests**.
+
+## 13 December 2026 independent root-cause validation and resolution
+
+Created checkpoint `backup/root-cause-before-independent-validation-2026-12-13` before this investigation. Replayed the four saved investigations through the live authenticated API and preserved complete traces under `data/evaluation/root-cause/`. The Hi-Tech case was confirmed to have been saved in explicit offline mode; the same OCR text with online consent returned a matching public vacancy and `Supported by Public Evidence`. The Google replay found official Careers pages but could not parse one active vacancy, so it correctly returned `Employer Verified - Vacancy Unconfirmed`. The SpaceX replay retrieved the Greenhouse vacancy and returned `Supported by Public Evidence` after semantic comparison completed; its older saved `Unverified` trace had unavailable local comparison.
+
+The independent post-fix holdout froze three live ATS vacancies and three controlled fraud/injection cases before inference. A general employer-context extractor now grounds names in prose (`At ...`, `About ...`, including section-label prefixes) for unlabelled Lever/Ashby postings, and the purchase rule recognizes designated/approved suppliers. The unreachable supplied-URL discovery path has a regression test. Final observed ATS matching was 3/3; explicit fee/purchase indicators were 2/2; the injection control was not trusted. Exact receipts are in `data/evaluation/root-cause/independent-holdout.json`, `ashby-final.json` and `purchase-final.json`.
+
+The full suite passes **214 tests**. The current launcher serves the backend on `http://127.0.0.1:8000` and Streamlit frontend on `http://127.0.0.1:8501`; live health checks and the real Edge ATS smoke passed with zero browser errors. The final diagnosis, traces, measured latency and remaining external limitations are documented in [FINAL_ROOT_CAUSE_AND_RESOLUTION_REPORT.md](FINAL_ROOT_CAUSE_AND_RESOLUTION_REPORT.md).
+
+## 13 December 2026 saved-report schema compatibility fix
+
+Manual acceptance reproduced `KeyError: 'contact_information'` while expanding Extracted job details for saved case `JS-6B4C3BFA` (Creative Technologist). The backend extraction schema correctly omits that key: `contact_information` belongs only to source-vacancy comparisons, but the frontend extraction field list had mixed the two contracts. The extraction view now derives display rows from the canonical `JobInformation` fields, reports missing legacy optional keys as **Unavailable in this saved report**, and safely labels unknown historical evidence. Source-view optional collections and statuses were also audited and guarded.
+
+Added `tests/test_frontend_schema.py` with backend/frontend field-contract, legacy missing-field and unknown-evidence regressions. The complete suite passes **217 tests**. Edge opened all ten report expanders for JS-6B4C3BFA with no KeyError, exception or API failure; the final screenshot is `data/evaluation/root-cause/js-6b4c3bfa-final.png`. Five saved cases were opened through Case Files successfully. Details are in [FINAL_ROOT_CAUSE_AND_RESOLUTION_REPORT.md](FINAL_ROOT_CAUSE_AND_RESOLUTION_REPORT.md).
+
+## 13 December 2026 documented recruitment-scam image validation
+
+Replayed the saved image text that produced `cto`, Low observed risk, zero indicators and 0% evidence coverage. The employer was absent from the OCR text, so Qwen correctly left it null; Tesseract recovered the mailbox and job wording but not the stylized logo. The original online path queried only the generic role and returned no useful warning evidence.
+
+Added bounded non-personal contact-domain scam-report queries, authoritative-source matching with concrete employer/domain clues and verbatim report excerpts, and a separate `documented_scam_report` decision finding. A successful live audit retrieved the WA ScamNet report, returned **High fraud risk** under `documented_recruitment_scam_match`, and kept vacancy authenticity and recruiter identity unverified. The content-risk field remains text-grounded and separate. Added OCR salary-range recovery for grounded `Earn ...` text without guessing a missing currency.
+
+Actual Tesseract image API timings were 0.436 s baseline and 1.078 s retry. Real Edge image workflows completed in 16.086 s offline and 23.749 s online with zero console errors or failed requests; screenshots are `data/evaluation/root-cause/deloitte/frontend-offline.png` and `frontend-online.png`. Independent actual-Qwen controls detected the FTC deposit and equipment/training scams and did not accuse the genuine accounting vacancy. The complete regression suite passes **220 tests**. Receipts and search traces are under `data/evaluation/root-cause/deloitte/`; the detailed diagnosis is in [FINAL_ROOT_CAUSE_AND_RESOLUTION_REPORT.md](FINAL_ROOT_CAUSE_AND_RESOLUTION_REPORT.md).
+## 13 December 2026 OCR reliability improvement
+
+Replayed the recorded Virtual Achievers browser image and its poster-only crop through the authenticated image endpoint. The full capture contained dashboard/social-media chrome and the crop still contained low-confidence symbol corruption; after the quality-gate fix both are reported as **limited**, with warnings requiring text review. The exact new poster supplied in the latest request was not present in the workspace, Downloads or attachment cache, so it could not be replayed verbatim.
+
+The OCR path now evaluates bounded raw, CLAHE, adaptive-threshold and background-removal variants, chooses a readable candidate before comparing token scores, detects browser/social chrome, exposes quality reasons/score, and preserves the existing QR path. Limited image input remains unable to receive a reassuring investigation assessment. On a frozen 20-image independent holdout, enhanced Tesseract improved CER from 14.92% to 8.66%, WER from 28.12% to 20.43%, and critical-field recovery from 88/120 to 94/120; mean OCR time was 5.90 seconds. EasyOCR measured 20.42% CER, 37.58% WER, 69/120 fields and about 590 MiB RSS. PaddleOCR could not initialize on this Windows environment (`WinError 127` while loading the Torch DLL chain). Tesseract therefore remains the production engine with stronger preprocessing and conservative quality assessment. The full suite passes **223 tests**. See [FINAL_OCR_IMPROVEMENT_REPORT.md](FINAL_OCR_IMPROVEMENT_REPORT.md).
+## 13 December 2026 Builders OCR revalidation
+
+The exact `Screenshot (561).png` Builders poster was found in the user profile. The live backend was initially stale and returned the old corrupted full-frame output; it was restarted from the current checkout and the running API then used `colour line segmentation`. A colour-aware row OCR pass now separates large text over photographic backgrounds before recognition. Against an independent transcription, previous Tesseract recovered 0/4 critical fields (86.72% CER); the current hybrid recovered the title, qualifications, closing date and email (4/4, 4.69% CER, 8.11% WER). EasyOCR recovered 2/4 and had 63.89% WER on the same image.
+
+The actual Streamlit/Edge workflow recovered the same fields with no console errors or failed requests. The 20-image holdout remains 94/120 critical fields with enhanced Tesseract, now averaging 2.69 seconds because line segmentation runs only when full-frame output is incomplete. The complete regression suite passes **224 tests**; detailed receipts and screenshots are in `data/evaluation/root-cause/builders-*`. See [FINAL_OCR_IMPROVEMENT_REPORT.md](FINAL_OCR_IMPROVEMENT_REPORT.md).
+
+## 13 December 2026 documented recruitment warning retrieval and fraud evaluation
+
+Replayed the Builders poster after OCR improvement. The previous online path had no employer clue, searched only generic role/Gmail terms, and rejected the official Builders blog because documented-warning matching accepted government hosts only. The general correction derives bounded employer clues from an employer-like mailbox without sending the full address, follows public warning-index links, validates official employer provenance, requires an ad-specific warning clue, and selects the relevant recruitment-fraud excerpt. The live no-URL API and Edge workflow now return **High fraud risk** under `documented_recruitment_scam_match` while keeping vacancy and recruiter identity unverified. Browser errors and failed requests were zero; screenshot: `data/evaluation/root-cause/builders-browser-investigation.png`.
+
+The independent manifest freezes 60 EMSCAD records (30 dataset-labelled fraudulent and 30 genuine) before actual sequential Qwen inference. All 60 content-only outputs were **Low observed risk** with no confirmed indicator: this is 0/30 recall against the historical dataset label, but also 0 false positives and demonstrates that dataset fraud labels often lack observable text evidence. It is reported as a limitation, not relabelled as success. The 35-case observable-cue holdout remains the separate 17/19, 0-FP, 89.47% recall result. Focused fraud tests passed 15/15 and the complete suite passes **231/231**. Details and receipts are in [FINAL_FRAUD_DETECTION_EVALUATION.md](FINAL_FRAUD_DETECTION_EVALUATION.md) and `data/evaluation/fraud-detection/`.
+
+## 14 December 2026 fraud-model architecture reassessment
+
+The installed Qwen 2.5 3B, Qwen 3.5 4B and Qwen 3 8B models were compared on a separate ten-case fraud holdout excluded from the earlier 16-case model-selection subset. Raw model-only recall was 11.1%, 77.8% and 88.9% respectively; Qwen 3 had four raw false positives, while Qwen 3.5 had none. Exact evidence validation plus the existing rules recovered all nine labeled positive categories for each model on this small holdout, so model-only recall and validated production recall are reported separately.
+
+The production path now supports explicit model roles: Qwen 2.5 3B for extraction and Qwen 3.5 4B for contextual fraud analysis/source comparison, with sequential Ollama model unloading and thinking disabled for routine Qwen 3 JSON. A live hybrid smoke used the actual API and returned High fraud risk for both an explicit-fee control and the Builders documented-warning case; receipts are in `data/evaluation/model-comparison/hybrid-runtime-smoke.json`. Qwen 3 8B remains installed but is not the default because of higher RAM and false-positive costs. Role tests passed; the later classifier integration brings the complete suite to **233/233**. See [MODEL_COMPARISON_REPORT.md](MODEL_COMPARISON_REPORT.md) and [FINAL_FRAUD_DETECTION_EVALUATION.md](FINAL_FRAUD_DETECTION_EVALUATION.md).
+
+## 15 December 2026 full EMSCAD classifier evaluation
+
+Completed a leakage-resistant full-corpus benchmark on 17,095 deduplicated advertisements. The final grouped 3,419-row holdout measured TF-IDF logistic regression at 78.71% F1, Linear SVM at 79.65% F1 (80.36% recall, 1.11% FPR), and a CPU-sized random forest at 55.19% F1. The SVM is integrated as a non-calibrated advisory `learned_signal`; it cannot override deterministic quote validation, Qwen contextual analysis, vacancy authenticity or abstention safeguards. Full details: [FRAUD_CLASSIFIER_TRAINING_REPORT.md](FRAUD_CLASSIFIER_TRAINING_REPORT.md) and [FINAL_HYBRID_ARCHITECTURE_REPORT.md](FINAL_HYBRID_ARCHITECTURE_REPORT.md).
+
+The installed multilingual embedding model was attempted on the full corpus but stopped after measured local CPU throughput made a complete three-split run impractical; DistilBERT was unavailable as a trusted local checkpoint. No unsupported metrics or cloud inference were used. Targeted classifier regressions pass (4/4), and the complete suite passes **233/233**.
+
+## 15 December 2026 evidence-aware fraud fusion
+
+Confirmed and corrected two restrictions: the SVM was previously metadata-only, and contextual Qwen proposals outside strict deterministic categories were rejected. Added grounded contextual concerns for reshipping, fake data entry/remote work, task schemes, fake checks, impersonation, unsolicited recruitment, compensation/workload mismatch and suspicious transfers. Exact quotes, negation, warning exclusions and prompt-injection blocking remain enforced. The SVM now contributes only to conservative Suspicious/further-verification routing alongside grounded concerns; it cannot create a confirmed fraud accusation.
+
+The independent 12-case holdout achieved 100% precision/recall for contextual screening and final fusion with zero genuine false positives. The historical 60-record EMSCAD replay produced 29/30 SVM signals on labelled fraud and 7 genuine signals, but is explicitly in-sample because the classifier trained on the same CSV. The complete suite passes **238/238**; detailed traces and limitations are in [FINAL_FRAUD_FUSION_REPORT.md](FINAL_FRAUD_FUSION_REPORT.md).
+
+## 16 December 2026 dashboard icon regression correction
+
+Manual acceptance reproduced a frontend-only `KeyError: 'search'` after a
+completed investigation. The contextual-concerns metric referenced a glyph
+missing from `frontend/investigation_dashboard.py`'s icon registry. Added the
+search glyph, audited all dashboard icon call sites, and added a logged neutral
+fallback for unknown icon names without catching report/model errors. Added
+regressions for all nine assessment statuses, icon coverage and unknown-icon
+handling.
+
+Live Edge validation after restarting the launcher rendered text, the original
+Concentrix image, and audio reports. Text and image Save Case (including
+duplicate-save prevention), audio Save Case, and Listen to Report were
+exercised. Screenshots and the raw Concentrix response are under
+`data/evaluation/frontend-regression/`. The Concentrix response remained a
+conservative no-obvious-warning/verification-incomplete result with no
+grounded fraud indicator; this UI fix did not change fraud decisions. The
+complete suite passes **249/249** tests. One transient Streamlit media-resource
+request was logged while replacing the spoken audio element; the final player
+rendered and this limitation remains documented.

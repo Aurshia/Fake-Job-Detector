@@ -50,6 +50,12 @@ def test_neutral_text_does_not_produce_confirmed_indicators(text):
     assert content_risk.assess_content(text, use_llm=False).indicators == []
 
 
+def test_no_purchase_or_deposit_is_not_a_fee_request():
+    result = content_risk.assess_content(
+        "Applicants complete two interviews; no purchase or deposit is required.", use_llm=False)
+    assert result.indicators == []
+
+
 def test_model_can_add_a_contextual_indicator(monkeypatch):
     context = "Only applicants who clear the intake charge are considered for interview."
     set_model(monkeypatch, proposal("advance_fee", context))
@@ -63,6 +69,34 @@ def test_model_and_rule_corroborate_grounded_request(monkeypatch):
     set_model(monkeypatch, proposal("advance_fee", request))
     result = content_risk.assess_content(request)
     assert result.indicators[0].method == "both"
+
+
+def test_model_can_add_grounded_contextual_concern_without_strict_rule(monkeypatch):
+    text = ("The role involves receiving parcels at home and forwarding them to an address supplied by the coordinator. "
+            "The employer provides no independently listed office contact.")
+    monkeypatch.setattr(models, "chat", lambda *args, **kwargs: content_risk.ModelAssessment(
+        contextual_concerns=[content_risk.ProposedConcern(
+            category="reshipping_or_parcel_handling",
+            excerpt="receiving parcels at home and forwarding them to an address supplied by the coordinator",
+            explanation="The advertised duties describe forwarding received goods, which warrants independent verification.",
+            kind="observation", certainty="supported_text")]))
+    result = content_risk.assess_content(text)
+    assert result.indicators == []
+    assert result.contextual_concerns[0].category == "reshipping_or_parcel_handling"
+    assert result.contextual_concerns[0].evidence[0].excerpt in text
+    assert result.content_risk == "Insufficient information"
+    assert result.contextual_proposals == 1 and result.contextual_accepted == 1 and result.contextual_rejected == 0
+
+
+def test_contextual_concern_negation_is_rejected(monkeypatch):
+    text = "The company never asks employees to receive or forward parcels."
+    monkeypatch.setattr(models, "chat", lambda *args, **kwargs: content_risk.ModelAssessment(
+        contextual_concerns=[content_risk.ProposedConcern(
+            category="reshipping_or_parcel_handling", excerpt=text,
+            explanation="Parcel forwarding wording requires review.", kind="observation", certainty="supported_text")]))
+    result = content_risk.assess_content(text)
+    assert result.contextual_concerns == []
+    assert result.contextual_proposals == 1 and result.contextual_rejected == 1
 
 
 def test_invalid_wrong_category_and_warning_proposals_are_rejected(monkeypatch):

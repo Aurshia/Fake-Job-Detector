@@ -1,4 +1,4 @@
-# JobShield
+# JobShield — A Local Multimodal AI Recruitment Fraud Investigation Assistant
 
 JobShield is a local recruitment-fraud investigation assistant for Windows 11. Enter an English job advertisement, upload a screenshot or poster, or transcribe an authorized recruiter voice message. Review extracted text, then run **Investigate Job**. The same evidence-based pipeline handles all three inputs.
 
@@ -30,13 +30,30 @@ The launcher reuses a running Ollama service, checks the model and local depende
 2. For media, run the preview and check the original text before correcting it. Decoded QR content is displayed as text. To request a public source from media, select or enter the URL and explicitly confirm retrieval.
 3. Run **Investigate Job**. The report keeps content risk, vacancy match, application channel and recruiter identity separate.
 4. Choose **Listen to Report**, play or pause in the player, or select **Stop playback**. Download JSON for the report and evidence.
+5. Choose **Save Case** to keep the report locally. Use **Case Files** to reopen, search, export, delete, or create a new revision. Enable **Keep the original media with this case** only if you want the uploaded image or audio stored with that revision.
 
-The app retrieves only the selected public verification source, subject to address and redirect protections. Inference, OCR, speech recognition and synthesis run locally. Network failures or missing models can preserve partial findings. Report audio is generated from the validated summary, and uploads are not added to the application archive.
+Enable **Online investigation** to search for public evidence without supplying a URL. Searches use public job details such as employer, role, location and reference. The report distinguishes search failure, empty results, blocked retrieval, and confirmed evidence. Inference, OCR, speech recognition and synthesis run locally. Network and dependency failures can preserve grounded partial findings. The archive stores uploaded media only when retention is selected.
+
+## University demonstration
+
+1. In Text mode, paste a current vacancy from an official careers page, supply its public URL, and enable **Online investigation**. Open the evidence breakdown and show which checks contributed to the ring.
+2. Paste a fictional advertisement that requires a registration payment before an interview. Show the supporting excerpt, risk decision and recommendation. Then submit a polished advertisement with no independent evidence and point out the remaining uncertainty.
+3. Upload a recruitment poster or screenshot, review the OCR, and correct a field before investigating. A QR result requires a separate source selection and confirmation.
+4. Upload the synthetic recruiter message in `data/evaluation/phase7-audio/fee.wav` if present. Confirm upload consent, review the transcript, and run the investigation. Choose **Listen to Report**, then play, pause or stop.
+5. Save the report, reopen it in **Case Files**, export it, and reinvestigate a case to show how revisions are retained. Live sources can change between collection and the demonstration.
 
 ## Testing and results
+
+Fraud detection uses a sequential hybrid: Qwen 2.5 3B extracts job fields, Python rules and quote validation ground concrete indicators, a locally trained TF-IDF Linear SVM supplies an advisory corpus-pattern signal, and Qwen 3.5 4B handles contextual analysis. The SVM is not a probability or authenticity verdict. Its grouped EMSCAD holdout result was 78.95% precision, 80.36% recall and 79.65% F1; see [classifier training](FRAUD_CLASSIFIER_TRAINING_REPORT.md) and [hybrid architecture](FINAL_HYBRID_ARCHITECTURE_REPORT.md). The full multilingual embedding run was attempted but not completed because measured CPU throughput was impractical on the four-core laptop, and no untrusted DistilBERT checkpoint was downloaded.
+
+Contextual concerns such as parcel reshipping, fake-check arrangements, task schemes and employer impersonation are shown separately from confirmed indicators. A grounded concern paired with another concern or the statistical signal produces **Suspicious — further verification**, not a claim that fraud is proven. [Fusion evaluation](FINAL_FRAUD_FUSION_REPORT.md)
 
 ```powershell
 .venv/Scripts/python.exe -m pytest -q
 ```
 
 [Final project report](FINAL_PROJECT_REPORT.md) · [Phase 5 core evaluation](PHASE_5_TEST_REPORT.md) · [Phase 6 OCR and QR](PHASE_6_TEST_REPORT.md) · [Phase 7 speech recognition](PHASE_7_TEST_REPORT.md) · [Phase 8 spoken reports](PHASE_8_TEST_REPORT.md)
+
+[OCR, trust recommendations, and Case Files testing](FINAL_IMPROVEMENTS_REPORT.md)
+
+[Final real-world evaluation](FINAL_REAL_WORLD_EVALUATION.md) · [Final acceptance](FINAL_ACCEPTANCE_TEST_REPORT.md) · [Final performance](FINAL_PERFORMANCE_REPORT.md) · [Final security review](FINAL_SECURITY_REPORT.md) · [Model comparison](MODEL_COMPARISON_REPORT.md)

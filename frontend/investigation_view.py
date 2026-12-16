@@ -4,12 +4,14 @@ import json
 import streamlit as st
 
 from backend.investigation import STAGE_LABELS
+from backend.report_summary import verification_summary
 from frontend import client
 from frontend.content_risk_view import show_content_risk
 from frontend.design import escape, text_block
 from frontend.extraction_view import show_extraction
+from frontend.investigation_dashboard import show_dashboard, show_findings
 from frontend.media_input import show_audio_segments
-from frontend.source_view import label, row, show_sources
+from frontend.source_view import label, show_sources
 
 
 def run_investigation(body):
@@ -31,7 +33,7 @@ def run_investigation(body):
     return report
 
 
-def listen(report):
+def listen(report, requested):
     token = report.get("narration_token")
     if not token:
         return
@@ -39,7 +41,7 @@ def listen(report):
     if st.session_state.get("spoken_signature") != signature:
         st.session_state.pop("spoken_audio", None)
         st.session_state["spoken_signature"] = signature
-    if st.button("Listen to Report", icon=":material/volume_up:"):
+    if requested:
         with st.spinner("Preparing local speech", show_time=True):
             try:
                 st.session_state["spoken_audio"] = client.spoken_report(token)
@@ -54,26 +56,72 @@ def listen(report):
                 st.html(text_block(report["narration"]))
 
 
-def show_investigation(report):
-    decision, explanation = report["decision"], report["explanation"]
-    st.html('<h2 class="js-section-title">Investigation result</h2>')
-    summary = [
-        ("Overall assessment", decision["assessment"]),
-        ("Content risk", report["content"]["content_risk"]),
-        ("Vacancy status", report["source"]["vacancy_status"]),
-        ("Application channel", label(report["application_channel"])),
-        ("Recruiter authenticity", label(report["recruiter_authenticity"])),
-    ]
-    st.html('<dl class="js-assessments js-investigation">' + "".join(row(*item) for item in summary) + "</dl>")
-    st.caption(f'Investigation completed in {report["seconds"]:.1f} seconds')
-    listen(report)
+def save_controls(report, media, identifier, requested):
+    retain = st.checkbox("Keep the original media with this case", key=f"retain-{identifier}",
+                         help="Optional. By default, only the extracted and corrected text is saved.") if media else False
+    if requested:
+        files = {"report": ("investigation.json", json.dumps(report, ensure_ascii=False).encode("utf8"), "application/json")}
+        if retain:
+            files["media"] = ("original", media, "application/octet-stream")
+        try:
+            stored = client.request("POST", "/api/cases", files=files, data={"retain_media": str(retain).lower()})
+        except client.ApiError as error:
+            st.error(str(error))
+        else:
+            st.session_state["saved_investigation"] = {"id": identifier, **stored}
+    saved = st.session_state.get("saved_investigation", {})
+    if saved.get("id") == identifier:
+        case = saved["case"]
+        prefix = "Saved to Case Files" if saved["created"] else "Already saved in Case Files"
+        st.success(f'{prefix} · JS-{case["id"][:8].upper()} · Revision {case["revision"]}')
+
+
+def report_actions(report, *, archived, media, saved_case, on_reinvestigate):
+    identifier = report.get("investigation_id")
+    marker = identifier or "report"
+    can_save = bool(identifier and not archived)
+    exported = {key: value for key, value in report.items() if key not in {"narration_token", "archive_signature"}}
+    if saved_case:
+        exported["saved_case"] = saved_case
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key="report-toolbar"):
+        play = bool(report.get("narration_token")) and st.button(
+            "Listen to Report", icon=":material/volume_up:", key=f"listen-{marker}")
+        save = can_save and st.button("Save Case", type="primary", key=f"save-{marker}", icon=":material/save:")
+        st.download_button("Export Report", json.dumps(exported, ensure_ascii=False, indent=2),
+                           "jobshield-investigation.json", "application/json", icon=":material/download:",
+                           help="Download investigation JSON.", on_click="ignore", key=f"json-{marker}")
+        rerun = on_reinvestigate is not None and st.button(
+            "Reinvestigate", icon=":material/refresh:", key=f"reinvestigate-{marker}",
+            help="Run a new investigation and add it to the saved case as a revision.")
+    if can_save:
+        save_controls(report, media, identifier, save)
+    listen(report, play)
+    if on_reinvestigate is not None:
+        with st.expander("Reinvestigation options"):
+            retrieve = st.checkbox("Online investigation", value=False, key=f"retrieve-revision-{marker}",
+                                   help="Allow searching public job details or checking a previously selected public URL.")
+            st.caption("Reinvestigation uses the saved text and adds a new revision.")
+        if rerun:
+            on_reinvestigate(retrieve)
+
+
+def show_investigation(report, *, archived=False, media=None, saved_case=None, on_reinvestigate=None):
+    show_dashboard(report)
     if report["partial"]:
         st.warning("Some checks could not finish. Review the available evidence and limitations below.")
+    show_findings(report)
+    report_actions(report, archived=archived, media=media, saved_case=saved_case, on_reinvestigate=on_reinvestigate)
+    decision, explanation = report["decision"], report["explanation"]
+    trust = report.get("verification") or verification_summary(report)
+    with st.expander("What evidence is missing?", icon=":material/fact_check:"):
+        for check in trust["checks"]:
+            state = "Confirmed" if check["confirmed"] else "Not confirmed"
+            st.html(text_block(f'{check["name"]} · {state}. {check["details"]}'))
     if review := report.get("input_review"):
         mode = "Image OCR" if review["kind"] == "image" else "Audio transcription"
         edited = "reviewed text edited" if review["original_text"] != report["corrected_text"] else "original text used"
-        st.caption(f'{mode} · {review["seconds"]:.2f} seconds · {edited}')
-        with st.expander("Input text and corrections"):
+        with st.expander("Input text and corrections", icon=":material/text_snippet:"):
+            st.caption(f'{mode} · {review["seconds"]:.2f} seconds · {edited}')
             st.caption("Original extracted text")
             st.html(text_block(review["original_text"]))
             st.caption("Text investigated")
@@ -81,11 +129,8 @@ def show_investigation(report):
             if review.get("segments"):
                 st.caption("Timestamps for the original transcript")
                 show_audio_segments(review["segments"])
-    st.html('<h3 class="js-section-title">Investigator explanation</h3>' + text_block(explanation["text"]))
-    st.html('<h3 class="js-section-title">Recommended next steps</h3>')
-    for step in explanation["next_steps"]:
-        st.markdown(f"- {step}")
-    with st.expander("Decision evidence and processing"):
+    with st.expander("Investigator explanation and decision evidence", icon=":material/description:"):
+        st.html(text_block(explanation["text"]))
         st.caption(f'Applied rule · {label(decision["rule"])}')
         for finding in decision["findings"]:
             st.html(text_block(finding["summary"]))
@@ -93,10 +138,15 @@ def show_investigation(report):
             st.text(f'{label(stage)} · {label(details["state"])} · {details["seconds"]:.1f} seconds')
         for limitation in report["limitations"]:
             st.caption(limitation)
-    with st.expander("Extracted job details"):
+    with st.expander("Extracted job details", icon=":material/work:"):
         show_extraction(report["extraction"], export=False)
-    show_content_risk(report["content"], standalone=False)
-    show_sources(report["source"], export=False)
-    exported = {key: value for key, value in report.items() if key != "narration_token"}
-    st.download_button("Download investigation JSON", json.dumps(exported, ensure_ascii=False, indent=2),
-                       "jobshield-investigation.json", "application/json", on_click="ignore")
+    with st.expander("Fraud indicator evidence", icon=":material/report:"):
+        show_content_risk(report["content"], standalone=False)
+    with st.expander("Official source evidence", icon=":material/travel_explore:"):
+        show_sources(report["source"], export=False)
+    if discovery := report.get("discovery"):
+        with st.expander("Employer discovery evidence", expanded=True, icon=":material/language:"):
+            st.caption(discovery["limitation"])
+            for source in discovery["sources"]:
+                st.link_button(source["title"] or source["url"], source["url"], help=source["kind"])
+                st.html(text_block(source["excerpt"]))

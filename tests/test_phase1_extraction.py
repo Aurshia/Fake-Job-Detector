@@ -169,3 +169,21 @@ def test_model_cannot_reassign_a_labeled_title_to_the_company_field(monkeypatch,
     assert result.job.company_name is None
     assert result.job.job_title == "Fleet Coordinator"
 
+
+def test_chunk_conflicts_keep_the_strongest_grounded_employer_and_title(monkeypatch):
+    text = ("Senior Technical Program Manager at Microsoft is hiring.\n" +
+            "Microsoft leads cross-functional engineering programs.\n" +
+            "Responsibilities\n" + "Coordinate delivery milestones and stakeholder reviews.\n" * 120 +
+            "Purge\nTechnical Support Engineer\n")
+
+    def model(schema, instruction, payload, **options):
+        if "Purge" in payload["advertisement"]:
+            return schema(company_name="Purge", job_title="Technical Support Engineer")
+        return schema(company_name="Microsoft", job_title="Senior Technical Program Manager")
+
+    monkeypatch.setattr(extraction.models, "chat", model)
+    result = extraction.extract_job(text)
+    assert result.job.company_name == "Microsoft"
+    assert result.job.job_title == "Senior Technical Program Manager"
+    assert result.evidence["company_name"][0].method == "model"
+

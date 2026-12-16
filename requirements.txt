@@ -22,6 +22,7 @@ numpy
 scikit-learn
 plotly
 pytest
+playwright
 psutil
 faster-whisper==1.2.1
 ctranslate2==4.6.0

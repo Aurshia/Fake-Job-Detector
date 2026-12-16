@@ -63,13 +63,23 @@ The final metrics below are copied from that receipt after completion (fraudulen
 
 | Measure | Result |
 |---|---:|
-| Production decision precision | pending receipt completion |
-| Production decision recall | pending receipt completion |
-| Production decision F1 | pending receipt completion |
-| False-positive rate | pending receipt completion |
-| False-negative rate | pending receipt completion |
-| Appropriate abstention rate | pending receipt completion |
-| Mean inference time | pending receipt completion |
+| Production decision precision | 1.000 (9 TP, 0 FP) |
+| Production decision recall | 0.450 (9/20) |
+| Production decision F1 | 0.621 |
+| False-positive rate | 0.000 (0/20 genuine) |
+| False-negative rate | 0.550 (11/20) |
+| Appropriate abstention rate | 0.775 (31/40) |
+| Mean inference time | 73.282 s |
+
+The production decision metrics are intentionally conservative: only contextual
+or confirmed decision routes count as a positive fraud-screen result. The same
+40 rows produced 19/20 statistical pattern signals (95% recall, 0% false
+positive), but those signals are displayed as verification leads and are not
+counted as fraud accusations. The contextual-only route was 0.600 precision,
+0.450 recall and 0.514 F1; confirmed deterministic content alone recovered
+0/20 historical labels because many EMSCAD labels do not contain an observable
+text cue. There were 0 JSON validation failures, 17 accepted grounded concerns
+and 13 rejected proposals; no ungrounded proposal was admitted.
 
 The historical EMSCAD labels are not evidence that every advertisement contains observable fraud wording; this limitation is preserved rather than relabelling missed text-only cases as success. No mocked model response or fabricated metric is used.
 

@@ -317,3 +317,9 @@ ground-truth-locked EMSCAD-derived evaluation is executed sequentially through
 the production `investigation.decide()` function by
 `scripts/evaluate_detection_repair.py`; its final metrics and limitations are
 recorded in [FINAL_DETECTION_REPAIR_REPORT.md](FINAL_DETECTION_REPAIR_REPORT.md).
+The completed run measured production precision **1.000**, recall **0.450**,
+F1 **0.621**, zero genuine false positives, 0.775 abstention and 73.282 s mean
+inference time. The advisory statistical signal alone reached 0.950 recall with
+zero false positives but is never presented as a fraud verdict. JSON validation
+failures were zero; 17 grounded concerns were accepted and 13 proposals were
+rejected by evidence validation.

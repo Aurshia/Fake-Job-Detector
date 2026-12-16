@@ -96,6 +96,8 @@ def hostname(value):
 
 
 def target(value):
+    from backend.public_corroboration import normalize_web_url
+    value = normalize_web_url(value)
     if len(value) > 2048 or any(char in "\\" or char.isspace() or
                                 unicodedata.category(char).startswith("C") for char in value):
         raise ValueError("Malformed URL.")
@@ -156,6 +158,8 @@ def check_domain(value, company, *, is_url=True):
         return DomainCheck(value=None, hostname=None, status="missing", reason="No domain was provided.")
     try:
         if is_url:
+            from backend.public_corroboration import normalize_web_url
+            value = normalize_web_url(value)
             parsed, host = target(value)
             path = parsed.path
         else:

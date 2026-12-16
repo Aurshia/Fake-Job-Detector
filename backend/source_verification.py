@@ -85,6 +85,7 @@ class SourceResult(BaseModel):
     discovery_enabled: bool = False
     discovery_queries: int = 0
     discovery_attempts: list[dict] = Field(default_factory=list)
+    supplementary_evidence: dict = Field(default_factory=dict)
 
 
 def url_selection(job, explicit):
@@ -236,7 +237,10 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
     extraction_seconds = perf_counter() - extraction_start
     company = company_for(job.company_name)
     # Search permission never authorizes opening links extracted from media.
-    chosen = url_selection(job, job_url) if allow_embedded else (job_url.strip() if job_url and job_url.strip() else None)
+    from backend.public_corroboration import normalize_web_url, collect, search_bing_first
+    from backend.adaptive_review import enabled, review_comparisons
+    from backend.source_registry import registered
+    chosen = normalize_web_url(url_selection(job, job_url)) if allow_embedded else (job_url.strip() if job_url and job_url.strip() else None)
     selected = check_domain(chosen, company) if chosen else None
     links = [check_domain(url, company) for url in job.application_urls]
     limitations = ["A page or email domain match cannot establish recruiter identity or sender authenticity."]
@@ -256,7 +260,19 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
     if selected and not unreachable and retrieve:
         page, unreachable = reach_page(chosen)
     discovery = None
-    if retrieve and discover_sources and not chosen:
+    direct_status = None
+    if retrieve and discover_sources and chosen:
+        direct_comparisons = list(deterministic(job, text, page)) if page and page.format != "no_listing" else []
+        if not page or page.format == "no_listing" or unreachable:
+            direct_status = "Verification unavailable"
+        else:
+            direct_status = status_for(page, selected, company, direct_comparisons, [], unreachable)
+        direct_public_match = bool(page and (board_match(job, page, company, text) or post_match(job, page, company, text)))
+        if (direct_public_match or (page and page.expired)
+                or any(item.relation == "conflict" for item in direct_comparisons)
+                or (selected and selected.status in {"invalid", "conflicting"})):
+            direct_status = "preserve_direct"
+    if retrieve and discover_sources and (not chosen or direct_status in {"Unverified", "Verification unavailable"}):
         def matched(candidate, url):
             comparisons = list(deterministic(job, text, candidate))
             return status_for(candidate, check_domain(url, company), company, comparisons, [], None) == "Official vacancy matched"
@@ -267,7 +283,13 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
                              fetch=reach_page, official_match=matched,
                              public_match=lambda candidate: board_match(job, candidate, company, text) or post_match(job, candidate, company, text))
         if discovery.url:
+            if chosen:
+                discovery.attempts.insert(0, {"host": urlsplit(chosen).hostname, "outcome": "initial_source_not_matched"})
+                limitations.append("The initially selected source did not establish a vacancy match; independent public discovery found another candidate. Original advertised application links remain subject to their own checks.")
+                if unreachable:
+                    limitations.append(unreachable)
             chosen, page = discovery.url, discovery.page
+            unreachable = None
             selected = check_domain(chosen, company)
             limitations.append("An independently searched candidate was retrieved; it is not an advertised application link.")
             if discovery.public_lead:
@@ -291,7 +313,9 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
     if page and page.format != "no_listing":
         comparisons = list(deterministic(job, text, page))
         if use_llm:
-            comparisons, model_status, rejections = contextual(comparisons, text, capture)
+            comparisons, model_status, rejections, adaptive_note = review_comparisons(contextual, comparisons, text, capture)
+            if adaptive_note:
+                limitations.append(adaptive_note)
             if model_status == "unavailable":
                 limitations.append("Local semantic comparison was unavailable. Deterministic evidence is shown.")
             if rejections:
@@ -307,7 +331,24 @@ def verify_source(text, job_url=None, *, use_llm=True, capture=None, extraction=
             and not any(item.relation == "conflict" for item in comparisons)):
         status = "Matching public listing found"
         limitations.append("A readable public announcement contains matching employer, role and distinctive text. Its publisher and application channel are not authenticated.")
+    supplementary = {}
+    if (enabled("JOBSHIELD_PUBLIC_CORROBORATION") and retrieve and discover_sources
+            and status in {"Unverified", "Verification unavailable"}
+            and not (page and page.expired)
+            and not any(item.relation == "conflict" for item in comparisons)
+            and not any(link.status in {"conflicting", "invalid"} for link in links)
+            and not (selected and selected.status in {"conflicting", "invalid"})):
+        extra_started = perf_counter()
+        supplementary = collect(job, text, sanitize=retrieval.safe_terms,
+                                search=lambda query: search_bing_first(query, retrieval.DDGSSearch().search),
+                                fetch=retrieval.fetch_job_page, registered=registered)
+        extra_elapsed = perf_counter() - extra_started
+        retrieval_seconds += extra_elapsed
+        comparison_started += extra_elapsed
+        if supplementary.get("sources"):
+            limitations.append("Supplementary public pages repeat matching advertisement details. They may be copies; neither employer ownership nor recruiter identity is established.")
     return SourceResult(
+        supplementary_evidence=supplementary,
         claimed_employer=job.company_name, registry_record=company,
         employer_domain=check_domain(job.claimed_employer_domain or (
             company.website_domains[0] if company and company.website_domains else None), company, is_url=False),

@@ -30,7 +30,9 @@ def residency_option():
 
 
 def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_MODEL, response_log=None):
-    with LLM_LOCK, httpx.Client(base_url=OLLAMA_URL, trust_env=False, timeout=90) as client:
+    from backend.adaptive_review import selected_model, SECONDARY
+    model = selected_model(model, schema)
+    with LLM_LOCK, httpx.Client(base_url=OLLAMA_URL, trust_env=False, timeout=120 if model == SECONDARY else 90) as client:
         for attempt in range(2):
             start = perf_counter()
             try:
@@ -43,7 +45,7 @@ def chat(schema: type[BaseModel], instruction: str, data: dict, *, model=OLLAMA_
                         {"role": "system", "content": UNTRUSTED + instruction},
                         {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
                     ],
-                } | residency_option())
+                } | residency_option() | ({"think": False, "keep_alive": 0} if model == SECONDARY else {}))
                 response.raise_for_status()
                 payload = response.json()
                 content = payload["message"]["content"]

@@ -314,6 +314,7 @@ def narration_for(decision, content, source, channel, explanation, partial):
 
 def investigate(request: InvestigationRequest, *, progress: Callable | None = None, capture=None):
     """Run the stages sequentially and share the Phase 1 extraction by identity."""
+    from backend.adaptive_review import review_content, REVIEW_BUDGET
     started = perf_counter()
     stages = {}
     calls = []
@@ -333,12 +334,13 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
             progress(name, finished)
         return result
 
+    review_token = REVIEW_BUDGET.set(1)
     token = MODEL_EVENTS.set(calls)
     try:
         extraction = run("extraction", lambda: extract_job(request.text, capture=capture.get("extraction")),
                          lambda result: "complete" if result.status == "complete" else "partial")
         model_calls["extraction"] = extraction.model_attempts
-        content = run("content", lambda: assess_content(request.text, capture=capture.get("content")),
+        content = run("content", lambda: review_content(assess_content, request.text, capture=capture.get("content")),
                       lambda result: "complete" if result.analysis_status == "complete" else "partial")
         model_calls["content"] = content.model_attempts
         source = run("source", lambda: verify_source(request.text, request.job_url, extraction=extraction,
@@ -356,6 +358,7 @@ def investigate(request: InvestigationRequest, *, progress: Callable | None = No
                           lambda result: "partial" if result.status == "fallback" else "complete")
     finally:
         MODEL_EVENTS.reset(token)
+        REVIEW_BUDGET.reset(review_token)
     limitations = list(dict.fromkeys([*extraction.warnings, *content.warnings, *source.limitations]))
     if explanation.status == "fallback":
         limitations.append("The optional model explanation was unavailable. The report uses a deterministic explanation.")

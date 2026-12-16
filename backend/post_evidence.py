@@ -37,7 +37,7 @@ def readable_post(url, heading, body):
 
 def post_match(job, page, company, ad):
     """Require a specific readable post, employer, role, and distinct shared passages."""
-    if not company or not page or page.expired or page.issue or not page.description:
+    if not page or page.expired or page.issue or not page.description:
         return False
     if not readable_post(page.final_url, '', page.description):
         return False
@@ -45,7 +45,7 @@ def post_match(job, page, company, ad):
         return False
     if not job.company_name or not job.job_title:
         return False
-    aliases = {comparable(v) for v in [company.name, *company.aliases]}
+    aliases = ({comparable(v) for v in [company.name, *company.aliases]} if company else {comparable(job.company_name)})
     body = comparable(page.description)[:5000]
     if comparable(job.company_name) not in aliases or not any(contains(body, a) for a in aliases):
         return False

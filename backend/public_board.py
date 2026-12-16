@@ -50,13 +50,13 @@ def board_match(job, page, company, ad):
     Evidence is the fetched page, not the search result snippet. Two nonoverlapping
     eight-token passages prevent a short generic title or boilerplate from qualifying.
     """
-    if not company or not is_linkedin_job(page.final_url) or page.expired or page.issue:
+    if not page or not is_linkedin_job(page.final_url) or page.expired or page.issue:
         return False
     if not all(is_linkedin_job(v) for v in page.redirects):
         return False
     if not job.company_name or not job.job_title or not page.company_name or not page.job_title or not page.description:
         return False
-    aliases = {comparable(v) for v in [company.name, *company.aliases]}
+    aliases = ({comparable(v) for v in [company.name, *company.aliases]} if company else {comparable(job.company_name)})
     if comparable(job.company_name) not in aliases or comparable(page.company_name) not in aliases:
         return False
     if job.job_id and page.job_id and comparable(job.job_id) != comparable(page.job_id):

@@ -55,6 +55,13 @@ def listen(report):
 
 
 def show_investigation(report):
+    from frontend.simple_result import show_summary
+    show_summary(report)
+    if st.toggle("Show full investigation and evidence", value=False):
+        _show_full_investigation(report)
+
+
+def _show_full_investigation(report):
     decision, explanation = report["decision"], report["explanation"]
     st.html('<h2 class="js-section-title">Investigation result</h2>')
     summary = [

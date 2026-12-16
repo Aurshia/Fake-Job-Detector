@@ -54,4 +54,6 @@ def plan_queries(job, company, sanitize, max_queries=2):
     if safe_hosts:
         queries.append(f'site:{safe_hosts[0]} {focus} {employer}')
     queries.append(f'{employer} {focus} careers jobs')
+    if not safe_hosts and role:
+        queries.append(f'{employer} {role}')
     return list(dict.fromkeys(queries))[:max_queries]

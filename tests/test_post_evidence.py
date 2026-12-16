@@ -42,7 +42,10 @@ def test_distinct_public_evidence(): assert post_match(JOB,page(),COMPANY,BODY)
 @pytest.mark.parametrize('changes',[{'expired':True},{'issue':'blocked'},{'description':'Example University Research Assistant Apply now'},{'description':'Access denied '+BODY},{'source_url':'https://evil.example/post'},{'redirects':['https://evil.example/post',URL]},{'final_url':'https://forms.gle/abc'}])
 def test_no_false_support(changes): assert not post_match(JOB,page(**changes),COMPANY,BODY)
 
-def test_unknown_company(): assert not post_match(JOB,page(),None,BODY)
+def test_unknown_company_can_have_public_corroboration():
+    assert post_match(JOB,page(),None,BODY)
+    assert not post_match(NS(company_name='Unrelated Employer',job_title=JOB.job_title,job_id=None),page(),None,BODY)
+    assert not post_match(JOB,page(description='Example University Research Assistant Apply now'),None,BODY)
 def test_wrong_title(): assert not post_match(NS(company_name=JOB.company_name,job_title='Sales Manager',job_id=None),page(),COMPANY,BODY)
 def test_unrelated_ad(): assert not post_match(JOB,page(),COMPANY,'Example University Research Assistant. Apply now.')
 def test_wrong_employer(): assert not post_match(NS(company_name='Other University',job_title=JOB.job_title,job_id=None),page(),COMPANY,BODY)

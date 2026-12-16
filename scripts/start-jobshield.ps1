@@ -45,8 +45,13 @@ if ($null -eq $jsTags) {
         Write-Warning 'Ollama is unavailable. JobShield will show partial text analysis.'
     }
 }
-if ($jsTags -and 'qwen2.5:3b-instruct' -notin $jsTags.models.name) {
-    Write-Warning 'Install the local model with ollama pull qwen2.5:3b-instruct.'
+if ($jsTags) {
+    $jsRequiredModels = @('qwen2.5:3b-instruct', 'qwen3.5:4b')
+    foreach ($jsModel in $jsRequiredModels) {
+        if ($jsModel -notin $jsTags.models.name) {
+            Write-Warning "Install the local model with ollama pull $jsModel."
+        }
+    }
 }
 
 & $jsPython -m scripts.init_env
@@ -61,7 +66,7 @@ if ($null -eq $jsDocs) {
     $jsArgs = @('-m','uvicorn','backend.main:app','--host','127.0.0.1','--port',"$ApiPort",'--no-access-log')
     $jsDocs = Start-LocalService $jsPython $jsArgs "backend-$ApiPort" $jsDocsUrl
 }
-if ($jsDocs.info.title -ne 'JobShield' -or '/api/report/audio' -notin $jsDocs.paths.PSObject.Properties.Name) {
+if ($jsDocs.info.title -ne 'JobShield' -or '/api/investigate/audit' -notin $jsDocs.paths.PSObject.Properties.Name) {
     throw "Port $ApiPort does not serve the current JobShield backend. Stop the old process or choose a different port."
 }
 & $jsPython -c "from frontend.client import request; r=request('GET','/api/models/status',timeout=6); print('Ollama connection:', 'ready' if r['ollama'] else 'unavailable')"

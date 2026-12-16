@@ -56,9 +56,9 @@ def run(qr_only=False):
                 assert not page.get_by_role("checkbox", name="Confirm retrieval of this public URL").is_checked()
             start = perf_counter()
             page.get_by_role("button", name="Investigate Job", exact=True).click()
-            summary = page.locator(".js-investigation")
+            summary = page.locator(".js-report-dashboard")
             summary.get_by_text(assessment, exact=True).first.wait_for(timeout=180000)
-            report = downloaded(page, "Download investigation JSON")
+            report = downloaded(page, "Export Report")
             assert report["source"]["page"] is None and not report["input_review"]["source_confirmed"]
             assert report["input_review"]["original_text"] == original and report["corrected_text"] == corrected
             path = images / f"{name}.png"

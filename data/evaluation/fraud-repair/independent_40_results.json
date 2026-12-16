@@ -1,0 +1,3946 @@
+{
+  "status": "complete",
+  "model": "qwen3.5:4b",
+  "extraction_model": "qwen2.5:3b-instruct",
+  "architecture": "Python rules + Qwen contextual analysis + advisory TF-IDF SVM + production decide()",
+  "manifest_sha256": "c3e7699f40286f517f681315cbb254bb1fee284578bf1c69eadd4858f80db308",
+  "rows": [
+    {
+      "id": "emscad-06541",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1109,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 61.434,
+        "seconds": 70.512,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.9969232479509199,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Description: A Canadian-based Digital Agency is looking for proactive, highly-motivated, experienced Regional Sales Managers located in various US cities and interested in new business opportunities.Type of job: Commission-based, Home-based (part/full-time).Job Description / Key-Tasks: Develop, build and manage the local team of Sales Agents for promoting and selling Acelloria Agency's services to prospective clients in your local area.Services provided by the Agency: Web Design, Social Media Marketing Packages, Hosting - we provide highly competitive prices.Please check our website: #URL_15aba4479ad91e87f1835559ba420dd67b36add7fd9379d3c26e7ea51d146a61#Compensation: Competitive commission rate.It is an excellent opportunity for sales professionals and self-employed to make an additional revenue.Please send your resume and cover letter today: #EMAIL_19e60400765957590e21110a3d4c0c719c5a1f004c66da1376a17fa453d0b4dc#",
+                "start": 56,
+                "end": 982
+              }
+            ],
+            "explanation": "The ad claims the role is 'Home-based' but requires the candidate to manage a local sales team in specific US cities, which contradicts the feasibility of remote work.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad claims the role is 'Home-based' but requires the candidate to manage a local sales team in specific US cities, which contradicts the feasibility of remote work.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims the role is 'Home-based' but requires the candidate to manage a local sales team in specific US cities, which contradicts the feasibility of remote work.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Commission-based, Home-based (part/full-time).\"}]}",
+          "done_reason": "stop",
+          "input_chars": 1109,
+          "evidence_input": null,
+          "prompt_tokens": 751,
+          "output_tokens": 86,
+          "seconds": 61.398
+        }
+      ],
+      "seconds": 70.51299769990146,
+      "statistical_signal": false,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-07474",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1860,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 100.572,
+        "seconds": 100.607,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.061000196733643,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1860,
+          "evidence_input": null,
+          "prompt_tokens": 866,
+          "output_tokens": 2,
+          "seconds": 49.385
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 1860,
+          "evidence_input": null,
+          "prompt_tokens": 1009,
+          "output_tokens": 10,
+          "seconds": 51.085
+        }
+      ],
+      "seconds": 100.60753859998658,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-11614",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 2 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 2024,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 82.115,
+        "seconds": 82.139,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.0415522002900486,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 2,
+        "contextual_accepted": 0,
+        "contextual_rejected": 2
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad promises a very high OTE (£700/week) for telesales work with no mention of experience requirements, which is an unrealistic compensation claim.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"They pay £220 per week basic and offer and an OTE of £700 per week.\"}, {\"category\": \"suspicious_financial_arrangement\", \"explanation\": \"The ad explicitly lists 'Money hungry' as a requirement, which is a contradictory instruction that frames financial greed as a positive trait.\", \"kind\": \"observation\", \"certainty\": \"supported_text\", \"excerpt\": \"Requirements: Experience in telesales Hunger and driveCareer mindedDetermined and focussedMoney hungry\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2024,
+          "evidence_input": null,
+          "prompt_tokens": 855,
+          "output_tokens": 181,
+          "seconds": 82.088
+        }
+      ],
+      "seconds": 82.13923979969695,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-06926",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1916,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 84.329,
+        "seconds": 84.35,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0000583620561225,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Telecommute means you have a virtual desk from your computer and are paid via company debit card.",
+                "start": 1126,
+                "end": 1223
+              }
+            ],
+            "explanation": "The ad claims 'Telecommute means you have a virtual desk from your computer' while requiring military experience and certification, which is inconsistent with typical remote work roles.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          },
+          {
+            "category": "compensation_workload_mismatch",
+            "evidence": [
+              {
+                "excerpt": "We pay $500 to $1000 a week guarantee + commisssions.",
+                "start": 1017,
+                "end": 1070
+              }
+            ],
+            "explanation": "The ad promises '$500 to $1000 a week guarantee' for a role requiring certification and military experience, suggesting high pay for potentially negligible effort.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 2,
+        "contextual_accepted": 2,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad claims 'Telecommute means you have a virtual desk from your computer' while requiring military experience and certification, which is inconsistent with typical remote work roles.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "contextual_concern_1",
+            "summary": "The ad promises '$500 to $1000 a week guarantee' for a role requiring certification and military experience, suggesting high pay for potentially negligible effort.",
+            "references": [
+              "/content/contextual_concerns/1"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims 'Telecommute means you have a virtual desk from your computer' while requiring military experience and certification, which is inconsistent with typical remote work roles.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Telecommute means you have a virtual desk from your computer and are paid via company debit card.\"}, {\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad promises '$500 to $1000 a week guarantee' for a role requiring certification and military experience, suggesting high pay for potentially negligible effort.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"We pay $500 to $1000 a week guarantee + commisssions.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 1916,
+          "evidence_input": null,
+          "prompt_tokens": 900,
+          "output_tokens": 185,
+          "seconds": 84.303
+        }
+      ],
+      "seconds": 84.35018640011549,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-00306",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 1 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 757,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 60.615,
+        "seconds": 60.63,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.9213704758296453,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 1,
+        "contextual_accepted": 0,
+        "contextual_rejected": 1
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims 'Jobs in Asia' while listing a US location and offering benefits like airfare reimbursement, which contradicts the nature of remote work.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Play with kids, get paid for it Love travel? Jobs in Asia$1,500+ USD monthly ($200 Cost of living)Housing provided (Private/Furnished)Airfare Reimbursed\"}]}",
+          "done_reason": "stop",
+          "input_chars": 757,
+          "evidence_input": null,
+          "prompt_tokens": 715,
+          "output_tokens": 116,
+          "seconds": 60.589
+        }
+      ],
+      "seconds": 60.63052809983492,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-06557",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 3 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 1969,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 118.972,
+        "seconds": 118.993,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.7315769116251095,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 3,
+        "contextual_accepted": 0,
+        "contextual_rejected": 3
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims 'On board en suite accommodation and food' and 'world work visa', which contradicts the nature of remote work requiring a physical office location.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Benefits: On board en suite accommodation and food, Medical cover for duration of contract, world work visa, free wifi, TAX FREE Salary & more!\"}, {\"category\": \"fake_data_entry\", \"explanation\": \"The ad lists roles like 'Office Admin' and 'Tour booking jobs' but does not specify data entry tasks, making the claim of data entry work unsupported.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Other Positions - DJ's, Security Staff, Photographers & Nannies.\"}, {\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad promises 'TAX FREE Salary' and 'world work visa' for roles with no experience required and a short rotation period.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Certification & Experience: Previous experience (not Required)Good English speaker, Some Customer Service Skills, wanting to learn & work.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 1969,
+          "evidence_input": null,
+          "prompt_tokens": 946,
+          "output_tokens": 273,
+          "seconds": 118.945
+        }
+      ],
+      "seconds": 118.99273109994829,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-04076",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 645,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 28.71,
+        "seconds": 28.724,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.8952514498754219,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 645,
+          "evidence_input": null,
+          "prompt_tokens": 574,
+          "output_tokens": 2,
+          "seconds": 28.68
+        }
+      ],
+      "seconds": 28.724004699848592,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-17766",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 960,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 45.637,
+        "seconds": 45.655,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0338566662621185,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_data_entry",
+            "evidence": [
+              {
+                "excerpt": "Description: ACCEPTING ONLINE APPLICATIONS ONLYClick Here To Apply This is a Full Time Temporary Position Lasting for 2 yearsDescriptionValidate and review legal contractual agreements for customers Input contract into contract databases All contracts completed &amp",
+                "start": 85,
+                "end": 351
+              }
+            ],
+            "explanation": "The ad claims the role involves validating legal contracts but requires no prior experience, which is a common indicator of data entry scams.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad claims the role involves validating legal contracts but requires no prior experience, which is a common indicator of data entry scams.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_data_entry\", \"explanation\": \"The ad claims the role involves validating legal contracts but requires no prior experience, which is a common indicator of data entry scams.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Validate and review legal contractual agreements for customers Input contract into contract databases\"}]}",
+          "done_reason": "stop",
+          "input_chars": 960,
+          "evidence_input": null,
+          "prompt_tokens": 619,
+          "output_tokens": 80,
+          "seconds": 45.612
+        }
+      ],
+      "seconds": 45.65520349983126,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-00377",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 3080,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 44.555,
+        "seconds": 44.582,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.819728670551411,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3080,
+          "evidence_input": null,
+          "prompt_tokens": 1009,
+          "output_tokens": 2,
+          "seconds": 44.53
+        }
+      ],
+      "seconds": 44.58255309984088,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-00860",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 3468,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 119.594,
+        "seconds": 119.625,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.1132300479908954,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3468,
+          "evidence_input": null,
+          "prompt_tokens": 1093,
+          "output_tokens": 2,
+          "seconds": 54.133
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 3468,
+          "evidence_input": null,
+          "prompt_tokens": 1236,
+          "output_tokens": 10,
+          "seconds": 65.406
+        }
+      ],
+      "seconds": 119.62563239969313,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-00143",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1512,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 33.972,
+        "seconds": 33.99,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.2017205801604485,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Insufficient information",
+        "rule": "insufficient_analysis_or_text",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1512,
+          "evidence_input": null,
+          "prompt_tokens": 727,
+          "output_tokens": 2,
+          "seconds": 33.947
+        }
+      ],
+      "seconds": 33.990528100170195,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-02045",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 3413,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 107.326,
+        "seconds": 107.373,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.3036039192917075,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3413,
+          "evidence_input": null,
+          "prompt_tokens": 1168,
+          "output_tokens": 2,
+          "seconds": 57.397
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 3413,
+          "evidence_input": null,
+          "prompt_tokens": 1311,
+          "output_tokens": 10,
+          "seconds": 49.859
+        }
+      ],
+      "seconds": 107.37368499999866,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-07658",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 884,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 50.685,
+        "seconds": 50.697,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0330414527144245,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Description: We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes.",
+                "start": 73,
+                "end": 203
+              }
+            ],
+            "explanation": "The ad claims legitimate remote jobs exist but omits specific company names, job IDs, or application links, which is a common indicator of fraudulent schemes.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad claims legitimate remote jobs exist but omits specific company names, job IDs, or application links, which is a common indicator of fraudulent schemes.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims legitimate remote jobs exist but omits specific company names, job IDs, or application links, which is a common indicator of fraudulent schemes.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 884,
+          "evidence_input": null,
+          "prompt_tokens": 619,
+          "output_tokens": 92,
+          "seconds": 50.66
+        }
+      ],
+      "seconds": 50.6970993001014,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-07192",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2208,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 82.176,
+        "seconds": 82.197,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.7542053773317889,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "reshipping_or_parcel_handling",
+            "evidence": [
+              {
+                "excerpt": "Work/study volunteers are asked to contribute US$75 a week for the first four weeks, US$55 per week for the fifth through twelfth weeks and nothing from the thirteenth week on. These costs are to cover room and board, both very simple.",
+                "start": 1620,
+                "end": 1855
+              }
+            ],
+            "explanation": "The ad mentions a volunteer role requiring payment for basic living conditions (room and board) in a remote location, which is a common indicator of reshipping scams where victims are asked to pay for 'supplies' or 'living costs' before starting work.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad mentions a volunteer role requiring payment for basic living conditions (room and board) in a remote location, which is a common indicator of reshipping scams where victims are asked to pay for 'supplies' or 'living costs' before starting work.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"reshipping_or_parcel_handling\", \"explanation\": \"The ad mentions a volunteer role requiring payment for basic living conditions (room and board) in a remote location, which is a common indicator of reshipping scams where victims are asked to pay for 'supplies' or 'living costs' before starting work.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Work/study volunteers are asked to contribute US$75 a week for the first four weeks, US$55 per week for the fifth through twelfth weeks and nothing from the thirteenth week on. These costs are to cover room and board, both very simple.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2208,
+          "evidence_input": null,
+          "prompt_tokens": 1007,
+          "output_tokens": 154,
+          "seconds": 82.146
+        }
+      ],
+      "seconds": 82.19705460034311,
+      "statistical_signal": false,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-11642",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 1 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 6569,
+        "sections": 2,
+        "model_attempts": 2,
+        "model_seconds": 159.139,
+        "seconds": 159.186,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.4735744084781812,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "compensation_workload_mismatch",
+            "evidence": [
+              {
+                "excerpt": "Benefits: We anticipate a monthly salary plus a monthly OTe (On Target earning) compensation model.",
+                "start": 6424,
+                "end": 6523
+              }
+            ],
+            "explanation": "The ad promises high potential earnings through an 'OTe' (On Target earning) model while listing responsibilities that are primarily operational and recruitment-focused, creating a mismatch between the workload described and the compensation structure.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 2,
+        "contextual_accepted": 1,
+        "contextual_rejected": 1
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad promises high potential earnings through an 'OTe' (On Target earning) model while listing responsibilities that are primarily operational and recruitment-focused, creating a mismatch between the workload described and the compensation structure.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad lists a location in Athens but describes duties like managing global social media, executing campaigns, and overseeing technical aspects of a community platform, which implies remote work capabilities despite the local address.\", \"kind\": \"observation\", \"certainty\": \"supported_text\", \"excerpt\": \"Location: GR, I, Athens\\nDescription: The CC will report directly to the CEO. The role has the following responsibilities:— Social Media handlingManaging the social media marketing strategy; focusing on Instagram, Pinterest, LinkedIn, Twitter, Facebook, Google+, YouTube.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 3500,
+          "evidence_input": null,
+          "prompt_tokens": 1158,
+          "output_tokens": 132,
+          "seconds": 92.624
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad promises high potential earnings through an 'OTe' (On Target earning) model while listing responsibilities that are primarily operational and recruitment-focused, creating a mismatch between the workload described and the compensation structure.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"We anticipate a monthly salary plus a monthly OTe (On Target earning) compensation model.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 3309,
+          "evidence_input": null,
+          "prompt_tokens": 1083,
+          "output_tokens": 104,
+          "seconds": 66.455
+        }
+      ],
+      "seconds": 159.1865161997266,
+      "statistical_signal": false,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-15441",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1081,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 53.24,
+        "seconds": 53.257,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0695174390636715,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1081,
+          "evidence_input": null,
+          "prompt_tokens": 649,
+          "output_tokens": 2,
+          "seconds": 28.858
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 1081,
+          "evidence_input": null,
+          "prompt_tokens": 792,
+          "output_tokens": 10,
+          "seconds": 24.32
+        }
+      ],
+      "seconds": 53.257273899856955,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-00499",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 3853,
+        "sections": 2,
+        "model_attempts": 2,
+        "model_seconds": 72.615,
+        "seconds": 72.653,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.989940363228546,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3500,
+          "evidence_input": null,
+          "prompt_tokens": 1055,
+          "output_tokens": 2,
+          "seconds": 48.159
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 593,
+          "evidence_input": null,
+          "prompt_tokens": 568,
+          "output_tokens": 2,
+          "seconds": 24.407
+        }
+      ],
+      "seconds": 72.65337849967182,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-03270",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2457,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 92.37,
+        "seconds": 92.405,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.1921952903029123,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 2457,
+          "evidence_input": null,
+          "prompt_tokens": 1117,
+          "output_tokens": 2,
+          "seconds": 47.581
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 2457,
+          "evidence_input": null,
+          "prompt_tokens": 1260,
+          "output_tokens": 10,
+          "seconds": 44.721
+        }
+      ],
+      "seconds": 92.40537349972874,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-03628",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "partial",
+        "warnings": [
+          "Local contextual analysis was unavailable for 1 of 2 sections."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 5651,
+        "sections": 2,
+        "model_attempts": 3,
+        "model_seconds": 115.109,
+        "seconds": 115.148,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 0.5291831242888542,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "partial_analysis",
+            "summary": "Some local analysis did not complete.",
+            "references": [
+              "/extraction/status",
+              "/content/analysis_status",
+              "/source/model_status"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3500,
+          "evidence_input": null,
+          "prompt_tokens": 1066,
+          "output_tokens": 2,
+          "seconds": 44.258
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad lists extensive administrative, financial, and operational duties for a single role while offering only 'Weekly competitive pay' without specifying an amount or stating that the compensation matches the scope of work.\", \"kind\": \"observation\", \"certainty\": \"supported_text\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2391,
+          "evidence_input": null,
+          "prompt_tokens": 852,
+          "output_tokens": 77,
+          "seconds": 52.048
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 2,
+          "content": "{\"contextual_concerns\": [{\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad lists extensive administrative, financial, and operational duties for a single role but offers only 'Weekly competitive pay' without specifying an amount or hourly rate, which may be insufficient for the described workload.\", \"kind\": \"observation\", \"certainty\": \"supported_text\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2391,
+          "evidence_input": null,
+          "prompt_tokens": 852,
+          "output_tokens": 79,
+          "seconds": 18.704
+        }
+      ],
+      "seconds": 115.1479222998023,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-17729",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1049,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 56.195,
+        "seconds": 56.212,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0755749584149918,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1049,
+          "evidence_input": null,
+          "prompt_tokens": 657,
+          "output_tokens": 2,
+          "seconds": 31.292
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 1049,
+          "evidence_input": null,
+          "prompt_tokens": 800,
+          "output_tokens": 10,
+          "seconds": 24.847
+        }
+      ],
+      "seconds": 56.21211089985445,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-02915",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2833,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 42.204,
+        "seconds": 42.232,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.9860554178453427,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Insufficient information",
+        "rule": "insufficient_analysis_or_text",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 2833,
+          "evidence_input": null,
+          "prompt_tokens": 1059,
+          "output_tokens": 2,
+          "seconds": 42.183
+        }
+      ],
+      "seconds": 42.23224959988147,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-17678",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 627,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 74.865,
+        "seconds": 74.877,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0420166169080756,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Full Time Jobs, Cash In Hands.You can do it all from home, in your free time, at your own place.Spend 30 minutes or 1 hours a day &amp",
+                "start": 109,
+                "end": 243
+              }
+            ],
+            "explanation": "The ad claims work can be done entirely from home with no experience, but the specific task is not described.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          },
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Get biggest cash.You can work in the morning, afternoon, or at night.Perfect for everyone then start immediately.Can earn $400 to $450 extra per day.No any experience required.Zero start-up fee, Visit here:-#URL_7ebe37f71633be1b80547d6f213cb0075a63b6ced35281bfa5c067b5c685f04c#-rg.info",
+                "start": 245,
+                "end": 530
+              }
+            ],
+            "explanation": "The ad states 'Zero start-up fee' while simultaneously promising high income, which is often a tactic to lure victims into subsequent scams.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 3,
+        "contextual_accepted": 2,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad claims work can be done entirely from home with no experience, but the specific task is not described.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "contextual_concern_1",
+            "summary": "The ad states 'Zero start-up fee' while simultaneously promising high income, which is often a tactic to lure victims into subsequent scams.",
+            "references": [
+              "/content/contextual_concerns/1"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims work can be done entirely from home with no experience, but the specific task is not described.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"You can do it all from home, in your free time, at your own place.\"}, {\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad promises high daily earnings ($400-$450) for a very small time commitment (30-60 minutes).\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Spend 30 minutes or 1 hours a day &amp; Get biggest cash.\"}, {\"category\": \"fake_remote_work\", \"explanation\": \"The ad states 'Zero start-up fee' while simultaneously promising high income, which is often a tactic to lure victims into subsequent scams.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Zero start-up fee\"}]}",
+          "done_reason": "stop",
+          "input_chars": 627,
+          "evidence_input": null,
+          "prompt_tokens": 653,
+          "output_tokens": 231,
+          "seconds": 74.838
+        }
+      ],
+      "seconds": 74.87693080026656,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-11543",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 7663,
+        "sections": 3,
+        "model_attempts": 3,
+        "model_seconds": 139.725,
+        "seconds": 139.778,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.947762006161546,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Benefits: What Is Offered:Very competitive base salary.30% bonus structure, guaranteed annually.Significant stake in equity/stock optionsFull benefits package along with many perksOpportunity for Executive-level advancement and career leverageWorld renowned leadership, mentorship, and a very attractive culture/work environmentRelocation assistance if neededSigning bonus through placement agency Unique and attractive company culture and environment Highly visible products, leading technologies and recognition Global environment, global product stage in a fast-paced, start-up environmentBroad responsibility, autonomy and visibility in an Engineering role.In-depth exposure to real-world customer issues across a global customer baseSmall-company feel in a growth environmentGenerous base salary + significant bonus structure + equity / stock options + full benefits packageWhy Work at NETGEAR?Work with smart, innovative people committed to helping the world do more through connectivity.",
+                "start": 6033,
+                "end": 7027
+              }
+            ],
+            "explanation": "The ad mentions 'remote work' or similar concepts implicitly through 'global environment' and 'start-up', but the detailed requirements for MSEE, hands-on IP networking, and product development cycles suggest a traditional on-site engineering role rather than remote work. The combination of high pay with specific technical skills might be misleading if the job is actually remote.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad mentions 'remote work' or similar concepts implicitly through 'global environment' and 'start-up', but the detailed requirements for MSEE, hands-on IP networking, and product development cycles suggest a traditional on-site engineering role rather than remote work. The combination of high pay with specific technical skills might be misleading if the job is actually remote.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3500,
+          "evidence_input": null,
+          "prompt_tokens": 1104,
+          "output_tokens": 2,
+          "seconds": 44.036
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad mentions 'remote work' or similar concepts implicitly through 'global environment' and 'start-up', but the detailed requirements for MSEE, hands-on IP networking, and product development cycles suggest a traditional on-site engineering role rather than remote work. The combination of high pay with specific technical skills might be misleading if the job is actually remote.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Global environment, global product stage in a fast-paced, start-up environment\"}]}",
+          "done_reason": "stop",
+          "input_chars": 3500,
+          "evidence_input": null,
+          "prompt_tokens": 1047,
+          "output_tokens": 125,
+          "seconds": 68.644
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1143,
+          "evidence_input": null,
+          "prompt_tokens": 754,
+          "output_tokens": 2,
+          "seconds": 26.965
+        }
+      ],
+      "seconds": 139.7781187002547,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-14230",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 4510,
+        "sections": 2,
+        "model_attempts": 2,
+        "model_seconds": 70.179,
+        "seconds": 70.214,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.6660654314509865,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3500,
+          "evidence_input": null,
+          "prompt_tokens": 1182,
+          "output_tokens": 2,
+          "seconds": 46.515
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1250,
+          "evidence_input": null,
+          "prompt_tokens": 689,
+          "output_tokens": 2,
+          "seconds": 23.615
+        }
+      ],
+      "seconds": 70.21463859966025,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-03290",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "partial",
+        "warnings": [
+          "Local contextual analysis was unavailable for 1 of 1 sections."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 2794,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 68.648,
+        "seconds": 68.674,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.1319565890343388,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Insufficient information",
+        "rule": "insufficient_analysis_or_text",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "partial_analysis",
+            "summary": "Some local analysis did not complete.",
+            "references": [
+              "/extraction/status",
+              "/content/analysis_status",
+              "/source/model_status"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad lists 'Location: Dallas, TX' but also mentions 'Working outside in the summer (fuel pumps)', which contradicts a remote work setup.\", \"kind\": \"observation\", \"certainty\": \"supported_text\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2794,
+          "evidence_input": null,
+          "prompt_tokens": 1038,
+          "output_tokens": 67,
+          "seconds": 52.524
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 2,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad lists 'Location: Dallas, TX' but also mentions 'Working outside in the summer (fuel pumps)', which contradicts a remote work setup.\", \"kind\": \"observation\", \"certainty\": \"supported_text\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2794,
+          "evidence_input": null,
+          "prompt_tokens": 1038,
+          "output_tokens": 67,
+          "seconds": 16.084
+        }
+      ],
+      "seconds": 68.67428700020537,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-13592",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2688,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 36.815,
+        "seconds": 36.837,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.140631594357709,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 2688,
+          "evidence_input": null,
+          "prompt_tokens": 1002,
+          "output_tokens": 2,
+          "seconds": 36.791
+        }
+      ],
+      "seconds": 36.83736279979348,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-17768",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 967,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 47.063,
+        "seconds": 47.077,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0275811856053996,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_data_entry",
+            "evidence": [
+              {
+                "excerpt": "Description: ACCEPTING ONLINE APPLICATIONS ONLYClick Here To Apply This is a Full Time Temporary Position Lasting for 2 yearsDescriptionValidate and review legal contractual agreements for customers Input contract into contract databases All contracts completed &amp",
+                "start": 92,
+                "end": 358
+              }
+            ],
+            "explanation": "The ad claims the role involves validating legal contracts and reviewing agreements, which is inconsistent with a standard data entry position. The specific task of 'Validate and review legal contractual agreements' combined with 'Input contract into contract databases' suggests a scheme where applicants are asked to perform high-stakes tasks under the guise of simple data entry.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad claims the role involves validating legal contracts and reviewing agreements, which is inconsistent with a standard data entry position. The specific task of 'Validate and review legal contractual agreements' combined with 'Input contract into contract databases' suggests a scheme where applicants are asked to perform high-stakes tasks under the guise of simple data entry.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_data_entry\", \"explanation\": \"The ad claims the role involves validating legal contracts and reviewing agreements, which is inconsistent with a standard data entry position. The specific task of 'Validate and review legal contractual agreements' combined with 'Input contract into contract databases' suggests a scheme where applicants are asked to perform high-stakes tasks under the guise of simple data entry.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Validate and review legal contractual agreements for customers Input contract into contract databases\"}]}",
+          "done_reason": "stop",
+          "input_chars": 967,
+          "evidence_input": null,
+          "prompt_tokens": 619,
+          "output_tokens": 120,
+          "seconds": 47.042
+        }
+      ],
+      "seconds": 47.07680780021474,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-00585",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2504,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 70.865,
+        "seconds": 70.894,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0515142412476046,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 2504,
+          "evidence_input": null,
+          "prompt_tokens": 953,
+          "output_tokens": 2,
+          "seconds": 34.522
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 2504,
+          "evidence_input": null,
+          "prompt_tokens": 1096,
+          "output_tokens": 10,
+          "seconds": 36.284
+        }
+      ],
+      "seconds": 70.89408750040457,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-16863",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1193,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 52.584,
+        "seconds": 52.625,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 0.9870063904310437,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1193,
+          "evidence_input": null,
+          "prompt_tokens": 666,
+          "output_tokens": 2,
+          "seconds": 28.102
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 1193,
+          "evidence_input": null,
+          "prompt_tokens": 809,
+          "output_tokens": 10,
+          "seconds": 24.371
+        }
+      ],
+      "seconds": 52.6256710998714,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-09718",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1253,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 23.822,
+        "seconds": 23.838,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.7978001814894037,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Insufficient information",
+        "rule": "insufficient_analysis_or_text",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1253,
+          "evidence_input": null,
+          "prompt_tokens": 690,
+          "output_tokens": 2,
+          "seconds": 23.8
+        }
+      ],
+      "seconds": 23.838616999797523,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-17759",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 1 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 1274,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 69.045,
+        "seconds": 69.063,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 0.9937682289144562,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "compensation_workload_mismatch",
+            "evidence": [
+              {
+                "excerpt": "We are offering $25/hr .This is an immediate permanent position .",
+                "start": 222,
+                "end": 287
+              },
+              {
+                "excerpt": "This will be approximately 20 hours a week.Some of the responsibilities will include:    Running personal errands    Meet contractors and/or vendors at Executive’s home in Coconut Grove    Coordinate any work being performed at his home    Be able to meet with the Executive for about 30 minutes a week for direction and updates    Job Requirements    MUST have experience as a Personal Assistant or handled personal matters     Proficiency with Microsoft Programs including Excel, Word, Outlook and PowerPoint    Take initiative and try to fix problems when they arise    Must be self-started with ability to multitask and manage time well    Have good attendance and punctuality    Highly organized and detail oriented    Present a personable and professional manner    Must maintain full confidentialityPlease submit your resume for immediate consideration!",
+                "start": 358,
+                "end": 1218
+              }
+            ],
+            "explanation": "The ad offers $25/hr for approximately 20 hours a week of personal errands and administrative tasks, which is significantly higher than the market rate for such work.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 2,
+        "contextual_accepted": 1,
+        "contextual_rejected": 1
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad offers $25/hr for approximately 20 hours a week of personal errands and administrative tasks, which is significantly higher than the market rate for such work.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad lists 'US, NY' and mentions meeting contractors at an Executive's home in Coconut Grove, which contradicts the typical nature of remote work while implying a location-based role.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpts\": [\"Location: US, NY, New York\", \"Meet contractors and/or vendors at Executive's home in Coconut Grove\"]}, {\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad offers $25/hr for approximately 20 hours a week of personal errands and administrative tasks, which is significantly higher than the market rate for such work.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpts\": [\"We are offering $25/hr\", \"This will be approximately 20 hours a week\"]}]}",
+          "done_reason": "stop",
+          "input_chars": 1274,
+          "evidence_input": null,
+          "prompt_tokens": 694,
+          "output_tokens": 198,
+          "seconds": 69.016
+        }
+      ],
+      "seconds": 69.06310989987105,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-11583",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 5990,
+        "sections": 2,
+        "model_attempts": 2,
+        "model_seconds": 102.533,
+        "seconds": 102.578,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.3344170630050431,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Benefits: What Is Offered:Very competitive base salary.30% bonus structure, guaranteed annually.Significant stake in equity/stock optionsFull benefits package along with many perksOpportunity for Executive-level advancement and career leverageWorld renowned leadership, mentorship, and a very attractive culture/work environmentRelocation assistence if neededSigning bonus through placement agency Unique and attractive company culture and environment Highly visable products, leading technologies and recognition Global environment, global product stage in a fast-paced, start-up environmentWe are currently under contract with our client in attracting, engaging and initiating the hiring process.",
+                "start": 4795,
+                "end": 5493
+              }
+            ],
+            "explanation": "The ad mentions a 'fast-paced, start-up environment' and 'global product stage', which are often used to imply remote work without explicitly stating it, while the detailed technical requirements suggest an on-site role.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad mentions a 'fast-paced, start-up environment' and 'global product stage', which are often used to imply remote work without explicitly stating it, while the detailed technical requirements suggest an on-site role.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 3461,
+          "evidence_input": null,
+          "prompt_tokens": 1083,
+          "output_tokens": 2,
+          "seconds": 41.132
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad mentions a 'fast-paced, start-up environment' and 'global product stage', which are often used to imply remote work without explicitly stating it, while the detailed technical requirements suggest an on-site role.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Global environment, global product stage in a fast-paced, start-up environment\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2769,
+          "evidence_input": null,
+          "prompt_tokens": 1025,
+          "output_tokens": 98,
+          "seconds": 61.339
+        }
+      ],
+      "seconds": 102.57811529980972,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-17758",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1004,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 54.238,
+        "seconds": 54.258,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0745054011585116,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "statistical_pattern_requires_verification",
+        "findings": [
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "statistical_screening",
+            "summary": "A local supervised model detected a pattern associated with historically fraudulent postings, but contextual analysis confirmed no specific warning. Further verification is required; this is not proof of fraud.",
+            "references": [
+              "/content/learned_signal",
+              "/content/contextual_concerns"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 1004,
+          "evidence_input": null,
+          "prompt_tokens": 680,
+          "output_tokens": 2,
+          "seconds": 29.235
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": []}",
+          "done_reason": "stop",
+          "input_chars": 1004,
+          "evidence_input": null,
+          "prompt_tokens": 823,
+          "output_tokens": 10,
+          "seconds": 24.927
+        }
+      ],
+      "seconds": 54.258713100105524,
+      "statistical_signal": true,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-04442",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2512,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 62.235,
+        "seconds": 62.259,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.2195464319658924,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "fake_remote_work",
+            "evidence": [
+              {
+                "excerpt": "Every team member gets share options in TransferWise. But also lot's of work, super customers, wonderful colleagues and to cover it all competitive salary.",
+                "start": 2301,
+                "end": 2456
+              }
+            ],
+            "explanation": "The ad mentions 'remote' in the context of working abroad but does not explicitly state remote work, yet the combination of a startup profile, high salary, and vague location details raises suspicion.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad mentions 'remote' in the context of working abroad but does not explicitly state remote work, yet the combination of a startup profile, high salary, and vague location details raises suspicion.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad mentions 'remote' in the context of working abroad but does not explicitly state remote work, yet the combination of a startup profile, high salary, and vague location details raises suspicion.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Every team member gets share options in TransferWise. But also lot's of work, super customers, wonderful colleagues and to cover it all competitive salary.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2512,
+          "evidence_input": null,
+          "prompt_tokens": 961,
+          "output_tokens": 111,
+          "seconds": 62.205
+        }
+      ],
+      "seconds": 62.25916949985549,
+      "statistical_signal": false,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-17196",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 1 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 3097,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 75.216,
+        "seconds": 75.245,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -0.8574633459793963,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 1,
+        "contextual_accepted": 0,
+        "contextual_rejected": 1
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_data_entry\", \"explanation\": \"The ad lists 'Data entry' as a responsibility for a Field Staff Support role in healthcare, which is inconsistent with the typical duties of such a position and suggests a potential misrepresentation of job tasks.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Responsibilities of this role include, but are not limited to:- Computer (email correspondence)- Data entry- Calculator- Faxing- Filing- Communication (verbal & written)- Proofreading & editing- Math- Customer service- Maintain contact and answer field staff's questions\"}]}",
+          "done_reason": "stop",
+          "input_chars": 3097,
+          "evidence_input": null,
+          "prompt_tokens": 1083,
+          "output_tokens": 136,
+          "seconds": 75.191
+        }
+      ],
+      "seconds": 75.24507169984281,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-02298",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 3 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 2959,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 111.353,
+        "seconds": 111.39,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.0992414911743675,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 3,
+        "contextual_accepted": 0,
+        "contextual_rejected": 3
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims 'remote work' benefits like home tickets and international career prospects while listing physical responsibilities for bowling machines, creating a mismatch between the job title and described conditions.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"After the end of the contract you will be able to get a job in any branded hotel anywhere in the world.\"}, {\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The ad promises 'high salary+bonuses' and 'free employment' for a role requiring specific technical skills and experience, which is an unusual combination that suggests potential overpayment or misrepresentation.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"WORK CONDITIONS: high salary+bonuses, all legal work conditions, work visa, training, home ticket, vacation, medical insurance.\"}, {\"category\": \"suspicious_financial_arrangement\", \"explanation\": \"The ad repeatedly states 'Employment is FREE of CHARGE' and 'We do not charge the candidates', which contradicts typical recruitment practices where fees are often used to filter or extract money.\", \"kind\": \"observation\", \"certainty\": \"supported_text\", \"excerpt\": \"Our service is free of charge for candidates as we follow international ethical recruiting standards.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 2959,
+          "evidence_input": null,
+          "prompt_tokens": 1117,
+          "output_tokens": 292,
+          "seconds": 111.313
+        }
+      ],
+      "seconds": 111.39049469958991,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-13313",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Low observed risk",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The provided text was assessed and no concrete content risk indicator was identified.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 2917,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 41.664,
+        "seconds": 41.694,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.001194698465255,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [],
+        "contextual_proposals": 0,
+        "contextual_accepted": 0,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{}",
+          "done_reason": "stop",
+          "input_chars": 2917,
+          "evidence_input": null,
+          "prompt_tokens": 1056,
+          "output_tokens": 2,
+          "seconds": 41.642
+        }
+      ],
+      "seconds": 41.694667499978095,
+      "statistical_signal": false,
+      "contextual_positive": false,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-05524",
+      "ground_truth": "fraudulent",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [
+          "Excluded 1 model proposals that failed the quote or context check."
+        ],
+        "model": "qwen3.5:4b",
+        "input_chars": 1193,
+        "sections": 1,
+        "model_attempts": 2,
+        "model_seconds": 109.606,
+        "seconds": 109.62,
+        "learned_signal": {
+          "status": "available",
+          "label": "pattern_associated",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": 1.0025986543360377,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "compensation_workload_mismatch",
+            "evidence": [
+              {
+                "excerpt": "Description: We have several openings available in this area earning $1000.00-$2500.00 per week.",
+                "start": 120,
+                "end": 216
+              },
+              {
+                "excerpt": "No experience is needed.",
+                "start": 445,
+                "end": 469
+              },
+              {
+                "excerpt": "You do NOT need any special skills to get started.Earn as much as you can from the comfort of your home typing and doing data entry.",
+                "start": 768,
+                "end": 900
+              }
+            ],
+            "explanation": "The advertisement promises high weekly earnings ($1000-$2500) for a role requiring only basic skills and no experience, which is inconsistent with typical market rates for data entry work.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 2,
+        "contextual_accepted": 1,
+        "contextual_rejected": 1
+      },
+      "decision": {
+        "assessment": "Suspicious",
+        "rule": "contextual_patterns_require_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The advertisement promises high weekly earnings ($1000-$2500) for a role requiring only basic skills and no experience, which is inconsistent with typical market rates for data entry work.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "statistical_pattern_signal",
+            "summary": "A local supervised model found patterns associated with historically fraudulent postings. This is a triage signal only and is not proof of fraud.",
+            "references": [
+              "/content/learned_signal"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          },
+          {
+            "id": "contextual_screening",
+            "summary": "Grounded contextual concerns, supported by either a second concern or an independent statistical pattern signal, require further verification; neither establishes fraud alone.",
+            "references": [
+              "/content/contextual_concerns",
+              "/content/learned_signal"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"fake_remote_work\", \"explanation\": \"The ad claims full online training and no special skills are needed for a high-paying home-based role, which is inconsistent with typical legitimate remote employment.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"Complete Training provided before you start working and it's easy to start! Earn as much as you can from the comfort of your home typing and doing data entry.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 1193,
+          "evidence_input": null,
+          "prompt_tokens": 752,
+          "output_tokens": 103,
+          "seconds": 52.941
+        },
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"compensation_workload_mismatch\", \"explanation\": \"The advertisement promises high weekly earnings ($1000-$2500) for a role requiring only basic skills and no experience, which is inconsistent with typical market rates for data entry work.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpts\": [\"earning $1000.00-$2500.00 per week\", \"No experience is needed\", \"Earn as much as you can from the comfort of your home typing and doing data entry\"]}]\n}",
+          "done_reason": "stop",
+          "input_chars": 1193,
+          "evidence_input": null,
+          "prompt_tokens": 895,
+          "output_tokens": 135,
+          "seconds": 56.614
+        }
+      ],
+      "seconds": 109.6198426997289,
+      "statistical_signal": true,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": true,
+      "abstained": false
+    },
+    {
+      "id": "emscad-03821",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1216,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 49.433,
+        "seconds": 49.449,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.2539330199351075,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "reshipping_or_parcel_handling",
+            "evidence": [
+              {
+                "excerpt": "Just Click the “Apply Now” and you will redirect to our main website where you can search for the other jobs.)Responsible for all the procurement activities of the companyWill have to work with the CEO to source, evaluate and recommend potential suppliersWill be responsible for purchasing quality goods and negotiating with vendors and suppliers for purchasing goods at the best possible prices.Will have to check the quality of goods by place sample orders.Will have to work with the sales team to evaluate market trends, sale trends and placing order trends.",
+                "start": 452,
+                "end": 1013
+              }
+            ],
+            "explanation": "The ad mentions checking quality by placing sample orders, which can be a precursor to reshipping scams.",
+            "kind": "observation",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad mentions checking quality by placing sample orders, which can be a precursor to reshipping scams.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"reshipping_or_parcel_handling\", \"explanation\": \"The ad mentions checking quality by placing sample orders, which can be a precursor to reshipping scams.\", \"kind\": \"observation\", \"certainty\": \"uncertain\", \"excerpt\": \"Will have to check the quality of goods by place sample orders.\"}]}",
+          "done_reason": "stop",
+          "input_chars": 1216,
+          "evidence_input": null,
+          "prompt_tokens": 780,
+          "output_tokens": 79,
+          "seconds": 49.409
+        }
+      ],
+      "seconds": 49.4490025001578,
+      "statistical_signal": false,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    },
+    {
+      "id": "emscad-14161",
+      "ground_truth": "genuine",
+      "result": {
+        "content_risk": "Insufficient information",
+        "vacancy_authenticity": "unverified",
+        "indicators": [],
+        "reasoning": "The available text or analysis leaves material uncertainty about content risk.",
+        "analysis_status": "complete",
+        "warnings": [],
+        "model": "qwen3.5:4b",
+        "input_chars": 1482,
+        "sections": 1,
+        "model_attempts": 1,
+        "model_seconds": 49.718,
+        "seconds": 49.735,
+        "learned_signal": {
+          "status": "available",
+          "label": "no_pattern_detected",
+          "model": "tfidf_linear_svm",
+          "note": "Advisory corpus-pattern signal; decision value is not a calibrated probability and is not an authenticity verdict.",
+          "decision_value": -1.2427641300843135,
+          "threshold": -0.43150113441366733
+        },
+        "contextual_concerns": [
+          {
+            "category": "reshipping_or_parcel_handling",
+            "evidence": [
+              {
+                "excerpt": "Company profile: Established on the principles that full time education is not for everyone Spectrum Learning is made up of a team of passionate consultants with the drive for putting people who wish to grow themselves through education whilst working into long term and relevant job roles.We also are official re-sellers for The Institute of Recruiters/ Study Course professional courses in HR Practice, In-House Recruitment and Agency RecruitmentIt is our mission to help anyone wishing to pursue an apprenticeship onto the right qualification and into the right job.We work closely with both the candidate and the employer to ensure when the learner is enrolled they are at the start of a long and successful career.We have great relationships with a number of national training providers to ensure we can cover any apprenticeship available.",
+                "start": 92,
+                "end": 936
+              }
+            ],
+            "explanation": "The ad mentions being official re-sellers for courses, which can be a red flag for reshipping scams.",
+            "kind": "inference",
+            "certainty": "uncertain"
+          }
+        ],
+        "contextual_proposals": 1,
+        "contextual_accepted": 1,
+        "contextual_rejected": 0
+      },
+      "decision": {
+        "assessment": "Unverified",
+        "rule": "insufficient_corroboration_for_verification",
+        "findings": [
+          {
+            "id": "contextual_concern_0",
+            "summary": "The ad mentions being official re-sellers for courses, which can be a red flag for reshipping scams.",
+            "references": [
+              "/content/contextual_concerns/0"
+            ]
+          },
+          {
+            "id": "vacancy_unconfirmed",
+            "summary": "An active official vacancy match could not be established.",
+            "references": [
+              "/source/vacancy_status",
+              "/source/limitations"
+            ]
+          },
+          {
+            "id": "channel_unconfirmed",
+            "summary": "The advertisement’s application channel could not be confirmed.",
+            "references": [
+              "/application_channel",
+              "/source/application_urls"
+            ]
+          },
+          {
+            "id": "limited_content",
+            "summary": "The available text or analysis leaves material uncertainty about content risk.",
+            "references": [
+              "/content/content_risk",
+              "/content/reasoning"
+            ]
+          }
+        ]
+      },
+      "raw_model_responses": [
+        {
+          "model": "qwen3.5:4b",
+          "attempt": 1,
+          "content": "{\"contextual_concerns\": [{\"category\": \"reshipping_or_parcel_handling\", \"explanation\": \"The ad mentions being official re-sellers for courses, which can be a red flag for reshipping scams.\", \"kind\": \"inference\", \"certainty\": \"uncertain\", \"excerpt\": \"We also are official re-sellers for The Institute of Recruiters/ Study Course professional courses in HR Practice, In-House Recruitment and Agency Recruitment\"}]}",
+          "done_reason": "stop",
+          "input_chars": 1482,
+          "evidence_input": null,
+          "prompt_tokens": 728,
+          "output_tokens": 99,
+          "seconds": 49.693
+        }
+      ],
+      "seconds": 49.735023700166494,
+      "statistical_signal": false,
+      "contextual_positive": true,
+      "confirmed_positive": false,
+      "production_positive": false,
+      "abstained": true
+    }
+  ],
+  "metrics": {
+    "production_decision": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 11,
+      "tn": 20,
+      "precision": 1.0,
+      "recall": 0.45,
+      "f1": 0.6206896551724138,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.55
+    },
+    "confirmed_content_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20,
+      "tn": 20,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0
+    },
+    "contextual_only": {
+      "tp": 9,
+      "fp": 6,
+      "fn": 11,
+      "tn": 14,
+      "precision": 0.6,
+      "recall": 0.45,
+      "f1": 0.5142857142857143,
+      "false_positive_rate": 0.3,
+      "false_negative_rate": 0.55
+    },
+    "statistical_only": {
+      "tp": 19,
+      "fp": 0,
+      "fn": 1,
+      "tn": 20,
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9743589743589743,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.05
+    },
+    "abstention_rate": 0.775,
+    "mean_seconds": 73.2820884799352,
+    "total_seconds": 2931.7202838002704,
+    "genuine_cases": 20,
+    "fraudulent_cases": 20
+  }
+}

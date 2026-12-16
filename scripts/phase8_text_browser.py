@@ -41,11 +41,13 @@ def run():
         for name, text, source, expected in CASES:
             page.get_by_role("textbox", name="Advertisement text").fill(text)
             page.get_by_role("textbox", name="Public job URL (optional)").fill(source)
+            online = page.get_by_role("checkbox", name="Online investigation", exact=True)
+            if online.is_checked() != bool(source):
+                online.press("Space")
             start = perf_counter()
             page.get_by_role("button", name="Investigate Job", exact=True).click()
-            page.locator(".js-investigation dd").first.get_by_text(expected, exact=True).wait_for(timeout=180000)
-            page.get_by_role("button", name="Download investigation JSON", exact=True).wait_for(timeout=180000)
-            report = downloaded(page, "Download investigation JSON")
+            page.locator(".js-trust-panel").get_by_role("heading", name=expected, exact=True).wait_for(timeout=180000)
+            report = downloaded(page, "Export Report")
             assert report["extraction"]["input_chars"] == len(text)
             assert report["decision"]["assessment"] == expected, (name, report["decision"])
             if name.startswith("copied"):
@@ -53,7 +55,7 @@ def run():
                 assert report["application_channel"] == "conflicting"
                 assert report["decision"]["rule"] == "advertised_impersonation_domain"
             screenshot = shots / f"{name}.png"
-            page.locator(".js-investigation").evaluate("(el) => el.scrollIntoView({block:'start'})")
+            page.locator(".js-report-dashboard").evaluate("(el) => el.scrollIntoView({block:'start'})")
             page.screenshot(path=screenshot, full_page=True, animations="disabled")
             records.append({"name": name, "seconds": round(perf_counter() - start, 3), "report": report,
                             "screenshot": str(screenshot)})

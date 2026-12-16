@@ -6,26 +6,31 @@ from frontend import client
 from frontend.design import text_block
 
 
-def media_review(kind, upload, action, *, authorized=True):
+def media_review(kind, upload, action, *, authorized=True, crop=None):
     data = upload.getvalue() if upload is not None else None
     signature = (kind, hashlib.sha256(data).hexdigest()) if data else None
     if st.session_state.get("media_signature") != signature:
         st.session_state["media_signature"] = signature
-        for key in ("media_preview", "media_corrected", "media_source", "media_qr", "investigation_result"):
+        for key in ("media_preview", "media_corrected", "media_source", "media_qr", "investigation_result", "media_original"):
             st.session_state.pop(key, None)
-    if st.button(action, disabled=not data or not authorized, key=f"preview-{kind}"):
-        for key in ("media_preview", "media_corrected", "media_source", "media_qr", "investigation_result"):
+    retry = kind == "image" and st.session_state.get("media_preview") is not None
+    label = "Retry image recognition" if retry else action
+    if st.button(label, disabled=not data or not authorized, key=f"preview-{kind}"):
+        for key in ("media_preview", "media_corrected", "media_source", "media_qr", "investigation_result", "media_original"):
             st.session_state.pop(key, None)
         with st.spinner(f"{action} locally", show_time=True):
             try:
+                form = {"authorized": "true"} if kind == "audio" else {"retry": str(retry).lower()}
+                if crop:
+                    form["crop"] = ",".join(map(str, crop))
                 result = client.request("POST", f"/api/media/{kind}",
-                                        files={"file": (upload.name, data, upload.type)},
-                                        data={"authorized": "true"} if kind == "audio" else None)
+                                        files={"file": (upload.name, data, upload.type)}, data=form)
             except client.ApiError as error:
                 st.error(str(error))
             else:
                 st.session_state["media_preview"] = result
                 st.session_state["media_corrected"] = result["text"]
+                st.session_state["media_original"] = data
     return st.session_state.get("media_preview")
 
 
@@ -33,7 +38,15 @@ def image_review():
     source = st.radio("Image source", ["Upload", "Camera snapshot"], horizontal=True, key="image_source")
     upload = (st.file_uploader("Job advertisement image", type=["png", "jpg", "jpeg"], key="job_image")
               if source == "Upload" else st.camera_input("Take a snapshot of the advertisement", key="camera_image"))
-    return media_review("image", upload, "Read image")
+    crop = None
+    if upload is not None:
+        with st.expander("Crop the advertisement"):
+            st.caption("Select the area as a percentage of the original image.")
+            if st.checkbox("Use a manual crop"):
+                left, right = st.slider("Horizontal image range", 0, 100, (0, 100))
+                top, bottom = st.slider("Vertical image range", 0, 100, (0, 100))
+                crop = (left, top, right, bottom)
+    return media_review("image", upload, "Read image", crop=crop)
 
 
 def audio_review():

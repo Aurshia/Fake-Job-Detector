@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import secrets
+import sqlite3
 from typing import Annotated
 
 import anyio
@@ -12,12 +13,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
-from backend import inputs, models, pipeline, retrieval, storage
-from backend.audio_input import AudioPreview, audio_preview
+from backend import case_files, inputs, models, pipeline, retrieval, storage
+from backend.audio_input import AudioPreview, audio_format, audio_preview
 from backend.content_risk import Assessment, assess_content
+from backend.employer_discovery import DiscoveryRequest, DiscoveryResult, discover
 from backend.extraction import normalize_url
-from backend.investigation import InvestigationReport, InvestigationRequest, investigate
-from backend.image_input import ImagePreview, image_preview
+from backend.investigation import InvestigationReport, InvestigationRequest, investigate, sign_archive
+from backend.image_input import ImagePreview, image_preview, load_image
 from backend.job_extraction import ExtractionRequest, ExtractionResult, extract_job
 from backend.schemas import Options, Report, TextRequest, URLRequest
 from backend.source_verification import SourceRequest, SourceResult, verify_source
@@ -32,6 +34,8 @@ logger = logging.getLogger(__name__)
 async def bound_requests(request, call_next):
     if request.method == "POST":
         limit = inputs.MAX_BYTES + 256 * 1024
+        if request.url.path == "/api/cases":
+            limit += case_files.MAX_REPORT_BYTES
         declared = request.headers.get("content-length")
         if declared is None:
             return JSONResponse({"detail": "Content-Length is required."}, 411)
@@ -53,6 +57,98 @@ def authenticate(x_api_key: Annotated[str | None, Header()] = None):
 auth = [Depends(authenticate)]
 
 
+@app.post("/api/discover-employer", response_model=DiscoveryResult, dependencies=auth)
+def discover_employer(request: DiscoveryRequest):
+    try:
+        return discover(request)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.exception_handler(sqlite3.Error)
+async def storage_error(_request, _error):
+    return JSONResponse({"detail": "Case storage is unavailable. Check that the local database is writable and try again."},
+                        status_code=503)
+
+
+@app.get("/api/cases", dependencies=auth, response_model=list[case_files.CaseSummary])
+def list_cases():
+    return case_files.list_cases()
+
+
+@app.post("/api/cases", dependencies=auth)
+def save_case(report: UploadFile = File(), media: UploadFile | None = File(None),
+              retain_media: bool = Form(False)):
+    try:
+        payload = report.file.read(case_files.MAX_REPORT_BYTES + 1)
+        if len(payload) > case_files.MAX_REPORT_BYTES:
+            raise HTTPException(413, "The investigation report exceeds 2 MiB.")
+        investigation = InvestigationReport.model_validate_json(payload)
+        if (not investigation.archive_signature or not investigation.archive_signature.isascii()
+                or not secrets.compare_digest(sign_archive(investigation), investigation.archive_signature)):
+            raise ValueError("The report could not be validated. Run the investigation again before saving.")
+        content, media_type = None, None
+        if media is not None:
+            review = investigation.input_review
+            if not retain_media or not review:
+                raise ValueError("Explicit consent is required to retain original media.")
+            content = media.file.read(inputs.MAX_BYTES + 1)
+            if not content or len(content) > inputs.MAX_BYTES:
+                raise HTTPException(413, "Original media must be between 1 byte and 8 MiB.")
+            if review.kind == "image":
+                load_image(content)
+                media_type = "image/png" if content.startswith(b"\x89PNG\r\n\x1a\n") else "image/jpeg"
+            else:
+                media_type = {"wav": "audio/wav", "mp3": "audio/mpeg", "ogg": "audio/ogg",
+                              "flac": "audio/flac", "mov": "audio/mp4"}[audio_format(content)]
+        summary, created = case_files.save_case(investigation, media=content, media_type=media_type)
+        return {"case": summary, "created": created}
+    except ValidationError as error:
+        raise HTTPException(422, "The investigation report is incomplete or invalid.") from error
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.get("/api/cases/{case_id}", dependencies=auth, response_model=case_files.SavedCase)
+def read_case(case_id: str, revision: int | None = None):
+    try:
+        return case_files.read_case(case_id, revision)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+
+
+@app.get("/api/cases/{case_id}/media", dependencies=auth, response_class=Response)
+def original_media(case_id: str, revision: int):
+    try:
+        data, kind = case_files.read_media(case_id, revision)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    return Response(data, media_type=kind, headers={"Content-Disposition": "attachment", "Cache-Control": "no-store"})
+
+
+@app.post("/api/cases/{case_id}/reinvestigate", dependencies=auth, response_model=case_files.CaseSummary)
+def reinvestigate_case(case_id: str, revision: int, retrieve_source: bool = False):
+    previous = read_case(case_id, revision).report
+    request = previous.submitted
+    if request is None:
+        raise HTTPException(409, "This revision has no original investigation input.")
+    request = request.model_copy(update={"retrieve_public_source": retrieve_source, "online_confirmed": retrieve_source})
+    result = investigate(request)
+    try:
+        summary, _ = case_files.save_case(result, case_id=case_id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    return summary
+
+
+@app.delete("/api/cases/{case_id}", dependencies=auth, status_code=204)
+def delete_saved_case(case_id: str):
+    try:
+        case_files.delete_case(case_id)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+
+
 @app.post("/api/extract", response_model=ExtractionResult, dependencies=auth)
 def extract_advertisement(request: ExtractionRequest):
     return extract_job(request.text)
@@ -70,9 +166,25 @@ def verify_advertisement_source(request: SourceRequest):
 
 @app.post("/api/investigate", response_model=InvestigationReport, dependencies=auth)
 def investigate_advertisement(request: InvestigationRequest, stream: bool = False):
+    request = with_online_consent(request)
     if stream:
         return event_stream(lambda progress: investigate(request, progress=progress))
     return investigate(request)
+
+
+def with_online_consent(request):
+    confirmed = request.online_confirmed or bool(request.job_url and request.input_review and
+                                                 request.input_review.source_confirmed)
+    return request if confirmed or not request.retrieve_public_source else request.model_copy(
+        update={"retrieve_public_source": False})
+
+
+@app.post("/api/investigate/audit", dependencies=auth)
+def audit_investigation(request: InvestigationRequest):
+    """Return the same investigation with explicitly requested local evaluation receipts."""
+    trace = {stage: [] for stage in ("extraction", "content", "source", "explanation")}
+    report = investigate(with_online_consent(request), capture=trace)
+    return {"report": report.model_dump(mode="json", exclude={"narration_token", "archive_signature"}), "trace": trace}
 
 
 class SpeechRequest(BaseModel):
@@ -114,8 +226,12 @@ async def media_preview(file, process):
 
 
 @app.post("/api/media/image", response_model=ImagePreview, dependencies=auth)
-async def read_image(file: UploadFile = File()):
-    return await media_preview(file, image_preview)
+async def read_image(file: UploadFile = File(), crop: str | None = Form(None), retry: bool = Form(False)):
+    try:
+        boundaries = [int(value) for value in crop.split(",")] if crop else None
+    except ValueError as error:
+        raise HTTPException(422, "Invalid image crop.") from error
+    return await media_preview(file, lambda content: image_preview(content, crop=boundaries, retry=retry))
 
 
 @app.post("/api/media/audio", response_model=AudioPreview, dependencies=auth)
@@ -129,6 +245,7 @@ async def read_audio(file: UploadFile = File(), authorized: bool = Form(False)):
 def model_status():
     ocr = inputs.ocr_status()
     return {"ollama": models.ollama_ready(), "llm": models.OLLAMA_MODEL,
+            "extraction_llm": models.EXTRACTION_MODEL, "fraud_llm": models.FRAUD_MODEL,
             "ocr_languages": ocr["languages"], "ocr_status": ocr["state"], "embeddings": models.EMBEDDING_MODEL,
             "embeddings_cached": models.embeddings_ready()}
 

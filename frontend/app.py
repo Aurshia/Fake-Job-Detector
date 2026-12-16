@@ -46,7 +46,7 @@ def open_desk(reassessment=None, mode="Text"):
     st.session_state["source_job_url"] = ""
     st.session_state["desk_mode"] = mode
     for key in (*DESK_RESULTS, "media_signature", "media_preview", "media_corrected", "media_source",
-                "media_qr", "spoken_audio"):
+                "media_qr", "spoken_audio", "media_original"):
         st.session_state.pop(key, None)
     st.switch_page(DESK)
 
@@ -96,7 +96,7 @@ def workspace():
     if not health()[0]:
         st.caption("Start the JobShield backend to open the local archive.")
         return
-    records = api("GET", "/api/history", timeout=5)
+    records = case_records()
     if records == []:
         dossier.empty_archive("Previously saved reports appear here.")
     elif records:
@@ -117,13 +117,19 @@ def system_health():
             st.rerun()
 
 
+def online_option(key):
+    return st.checkbox("Online investigation", key=key, value=False,
+                       help="Allow searching public employer, role, location and vacancy details. "
+                            "Image and audio files, email addresses and phone numbers stay local.")
+
+
 def desk():
     title("Investigation desk", "Advertisement analysis",
           "Extract job details, check for risk indicators, or compare the advertisement with an official source.")
     mode = st.segmented_control("Input mode", ["Text", "Image", "Audio"], default="Text", required=True, key="desk_mode")
     if st.session_state.get("active_desk_mode") != mode:
         for key in (*DESK_RESULTS, "media_signature", "media_preview", "media_corrected", "media_source",
-                    "media_confirmed"):
+                    "media_confirmed", "media_original"):
             st.session_state.pop(key, None)
         st.session_state["active_desk_mode"] = mode
     if mode == "Image":
@@ -144,7 +150,8 @@ def desk():
             section_title("Analyze advertisement")
             st.html(note("Check job details, warning signs, and available official evidence."))
             job_url = st.text_input("Public job URL (optional)", key="source_job_url", max_chars=2048,
-                                    help="Source verification retrieves this URL or the single application URL in the text.")
+                                    help="Online investigation can find evidence without a URL.")
+            online = online_option("online-text")
             unified = st.form_submit_button("Investigate Job", type="primary",
                                             icon=":material/arrow_forward:", width="stretch")
             with st.expander("Advanced analysis"):
@@ -165,7 +172,8 @@ def desk():
         body = {"text": text}
         if unified:
             key, route = "investigation_result", None
-            body.update(job_url=job_url or None, explain_with_ai=explanation_ai)
+            body.update(job_url=job_url or None, explain_with_ai=explanation_ai,
+                        online_confirmed=online, retrieve_public_source=online)
         elif verify:
             key, route = "source_result", "/api/verify-source"
             body["job_url"] = job_url or None
@@ -198,39 +206,63 @@ def desk():
 def media_desk(kind, preview):
     if preview is None:
         return
-    show_media_preview(kind, preview)
-    corrected = st.text_area("Review and correct extracted text", key="media_corrected", height=220, max_chars=24000)
+    limited = kind == "image" and preview.get("quality") != "readable"
+    if kind == "image" and st.session_state.get("media_original"):
+        original, review = st.columns([1, 1.5])
+        with original:
+            st.image(st.session_state["media_original"], width=280, alt="Original advertisement image")
+        with review:
+            show_media_preview(kind, preview)
+            st.caption(f'OCR quality · {preview["quality"]} · {preview["mean_confidence"]:.0f} mean word confidence')
+            corrected = st.text_area("Review and correct extracted text", key="media_corrected", height=235, max_chars=24000)
+    else:
+        show_media_preview(kind, preview)
+        corrected = st.text_area("Review and correct extracted text", key="media_corrected", height=220, max_chars=24000)
+    review_confirmed = (st.checkbox("I reviewed the text against the original image",
+                         key=f'ocr-reviewed-{st.session_state.get("media_signature")}-{preview["seconds"]}') if limited else True)
     qr_urls = preview.get("qr_urls", [])
     selected = st.selectbox("Decoded QR URL to verify", [None, *qr_urls], key="media_qr",
                             format_func=lambda value: value or "No QR URL selected") if qr_urls else None
     typed = st.text_input("Public job URL (optional)", key="media_source", max_chars=2048,
-                          help="Only the selected URL is sent for source verification after confirmation.")
+                          help="Online investigation can find evidence without a URL.")
     url = typed.strip() or selected
     # A changed upload or target needs a fresh confirmation.
     confirmation_key = f'media_confirmed:{st.session_state.get("media_signature")}:{url}'
     confirmed = st.checkbox("Confirm retrieval of this public URL", key=confirmation_key) if url else False
-    signature = (kind, corrected, url, confirmed)
+    online = online_option(f'online-{kind}-{st.session_state.get("media_signature")}')
+    signature = (kind, corrected, url, confirmed, online)
     if st.session_state.get("media_submission") != signature:
         st.session_state.pop("investigation_result", None)
-    if st.button("Investigate Job", key="investigate_media", type="primary", disabled=not corrected.strip()):
+    if st.button("Investigate Job", key="investigate_media", type="primary", disabled=not corrected.strip() or not review_confirmed):
         st.session_state.pop("investigation_result", None)
         st.session_state["media_submission"] = signature
         result = run_investigation({
             "text": corrected, "job_url": url if confirmed else None,
+            "online_confirmed": online, "retrieve_public_source": online or confirmed,
             "input_review": {"kind": kind, "original_text": preview["text"], "seconds": preview["seconds"],
-                             "source_confirmed": confirmed, "segments": preview.get("segments", [])},
+                             "source_confirmed": confirmed, "segments": preview.get("segments", []),
+                             "quality_limited": limited},
         })
         if result:
             st.session_state["investigation_result"] = result
     if result := st.session_state.get("investigation_result"):
-        show_investigation(result)
+        show_investigation(result, media=st.session_state.get("media_original"))
+
+
+def case_records():
+    unified = api("GET", "/api/cases", timeout=5)
+    if unified is None:
+        return None
+    legacy = api("GET", "/api/history", timeout=5) or []
+    return sorted([*unified, *legacy], key=lambda row: row["created_at"], reverse=True)
 
 
 @st.dialog("Delete saved case")
 def delete_case(row):
-    st.write(f'Remove {case_number(row["id"])} from the local archive?')
+    st.write(f'Remove {case_number(row["id"])} and all of its saved revisions from this device?')
     if st.button("Delete case", type="primary", key="confirm-delete"):
-        if api("DELETE", f'/api/history/{row["id"]}'):
+        base = "/api/cases" if "revision" in row else "/api/history"
+        if api("DELETE", f'{base}/{row["id"]}'):
             if st.session_state.get("opened_case") == row["id"]:
                 st.session_state.pop("opened_case", None)
             st.rerun()
@@ -242,10 +274,14 @@ def case_row(row, prefix, allow_delete):
         st.html(f'<div class="js-case-name"><p class="js-meta">{case_number(identifier)} · '
                 f'{escape(timestamp(row["created_at"]))}</p><strong dir="auto">{escape(row["title"] or "Untitled vacancy")}</strong>'
                 f'<span dir="auto">{escape(row["company"] or "Employer unknown")}</span></div>')
-        st.html(f'{stamp(row["classification"])} <span class="js-mono"> · Risk {row["risk"]}/100</span>')
+        if "revision" in row:
+            st.html(f'<span class="js-mono">{escape(row["input_type"])} · {escape(row["risk"])}</span>')
+        else:
+            st.html(f'{stamp(row["classification"])} <span class="js-mono"> · Risk {row["risk"]}/100</span>')
         with st.container(horizontal=True, gap=None, width="content"):
             if st.button("View case", key=f"{prefix}-view-{identifier}", icon=":material/arrow_outward:"):
-                st.session_state["opened_case"] = identifier
+                st.session_state["opened_case"] = (identifier, "revision" in row)
+                st.session_state.pop("archive_revision", None)
                 st.switch_page(ARCHIVE)
             if allow_delete and st.button("Delete", key=f"{prefix}-delete-{identifier}", type="tertiary"):
                 delete_case(row)
@@ -258,33 +294,84 @@ def archive():
         if st.button("Back to Case Files", icon=":material/arrow_back:", key="close-case"):
             st.session_state.pop("opened_case", None)
             st.rerun()
-        report = api("GET", f"/api/reports/{opened}")
+        identifier, unified = opened if isinstance(opened, tuple) else (opened, False)
+        if unified:
+            unified_archive(identifier)
+            return
+        report = api("GET", f"/api/reports/{identifier}")
         if report:
             st.button("Extract details from this advertisement", key="reassess-archive", on_click=open_desk,
                       args=(report,))
             dossier.view(report)
         return
     title("Case Files", "Local archive", "Look up investigations saved on this device.")
-    records = api("GET", "/api/history")
+    records = case_records()
     if records is None:
         return
     if not records:
         dossier.empty_archive("Previously saved reports appear here.")
         st.button("Extract job information", key="archive-start", on_click=open_desk, type="primary")
         return
-    left, right = st.columns([1.4, 1])
+    left, right, media, dates = st.columns([1.5, 1, 0.75, 0.85])
     with left:
         search = st.text_input("Search case number, employer or job title", key="case-search").strip().casefold()
     with right:
-        classes = ["All classifications", *sorted({row["classification"] for row in records})]
-        classification = st.selectbox("Classification", classes, key="case-filter")
-    visible = [row for row in records if (classification == classes[0] or row["classification"] == classification)
+        risks = ["All risk levels", *sorted({row["risk"] if "revision" in row else row["classification"] for row in records})]
+        risk = st.selectbox("Risk level", risks, key="case-risk")
+    with media:
+        kind = st.selectbox("Input type", ["All inputs", "Text", "Image", "Audio", "Legacy"])
+    with dates:
+        newest = st.selectbox("Investigation date", ["Newest first", "Oldest first"]) == "Newest first"
+    visible = [row for row in records if (risk == risks[0] or risk == (row["risk"] if "revision" in row else row["classification"]))
+               and (kind == "All inputs" or row.get("input_type", "Legacy") == kind)
                and search in " ".join([case_number(row["id"]), row["id"], row["title"] or "", row["company"] or ""]).casefold()]
     st.caption(f"{len(visible)} of {len(records)} saved cases")
     if not visible:
-        st.info("No cases match the current search and classification.")
-    for row in visible:
+        st.info("No saved cases match these filters.")
+    for row in sorted(visible, key=lambda item: item["created_at"], reverse=newest):
         case_row(row, "archive", allow_delete=True)
+
+
+def unified_archive(identifier):
+    route = f"/api/cases/{identifier}"
+    snapshot = api("GET", route, params={"revision": st.session_state["archive_revision"]}
+                   if st.session_state.get("archive_revision") else {})
+    if not snapshot:
+        return
+    saved = snapshot["summary"]
+    revisions = {item["revision"]: item for item in snapshot["revisions"]}
+    selected = st.radio("Saved revision", list(revisions), index=list(revisions).index(saved["revision"]),
+                        key=f'case-revisions-{identifier}-{max(revisions)}', horizontal=True,
+                        format_func=lambda value: f"Revision {value}")
+    if selected != saved["revision"]:
+        st.session_state["archive_revision"] = selected
+        snapshot = api("GET", route, params={"revision": selected})
+        if not snapshot:
+            return
+        saved = snapshot["summary"]
+    report = snapshot["report"]
+    st.caption(f'Revision {saved["revision"]} · {saved["input_type"]} · {timestamp(saved["created_at"])} · {case_number(identifier)}')
+    def reinvestigate(retrieve):
+        with st.spinner("Running a new investigation revision", show_time=True):
+            revision = api("POST", f"{route}/reinvestigate", json={},
+                           params={"revision": selected, "retrieve_source": retrieve})
+        if revision:
+            st.session_state["archive_revision"] = revision["revision"]
+            st.session_state["revision_notice"] = f'Investigation saved as revision {revision["revision"]}.'
+            st.rerun()
+    if notice := st.session_state.pop("revision_notice", None):
+        st.success(notice)
+    show_investigation(report, archived=True, saved_case=saved, on_reinvestigate=reinvestigate)
+    if saved["has_media"]:
+        if st.button("Prepare original media download"):
+            try:
+                data, kind = client.binary_request("GET", f"{route}/media", params={"revision": selected})
+            except client.ApiError as error:
+                st.error(str(error))
+            else:
+                ext = {"audio/mpeg": "mp3", "audio/mp4": "m4a"}.get(kind, kind.split("/")[-1])
+                st.download_button("Download retained original", data, f"{case_number(identifier)}.{ext}",
+                                   mime=kind, on_click="ignore")
 
 
 def methodology():

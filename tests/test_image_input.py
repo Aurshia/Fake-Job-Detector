@@ -54,3 +54,46 @@ def test_confirmed_target_uses_normal_source_retrieval(monkeypatch):
         assert response.status_code == 200
         assert response.json()["source"]["vacancy_status"] == "Verification unavailable"
     fetch.assert_called_once_with(URL)
+
+
+def test_browser_shell_is_not_reported_as_reliable_advertisement_text():
+    data = open("data/evaluation/improvements-screenshots/image-preview.png", "rb").read()
+    preview = image_preview(data)
+    assert preview.quality == "limited"
+    assert any("interface text" in reason for reason in preview.quality_reasons)
+    assert preview.warnings
+
+
+def test_quality_gate_exposes_corrupted_crop():
+    from io import BytesIO
+    from PIL import Image
+    source = Image.open("data/evaluation/improvements-screenshots/image-preview.png")
+    cropped = BytesIO()
+    source.crop((118, 606, 402, 1005)).save(cropped, format="PNG")
+    preview = image_preview(cropped.getvalue())
+    assert preview.quality in {"limited", "unreadable"}
+    assert preview.quality_reasons
+
+
+def test_limited_ocr_cannot_receive_reassuring_decision(monkeypatch):
+    monkeypatch.setattr(models, "chat", no_model)
+    from backend.investigation import InvestigationRequest, investigate
+    text = "We're Hiring\nOnline Tutors Needed\nVirtual Achievers is Hiring"
+    request = InvestigationRequest(text=text,
+        input_review={"kind": "image", "original_text": text, "seconds": 1,
+                      "quality_limited": True})
+    report = investigate(request)
+    assert report.decision.assessment not in {"Low observed risk", "Verified vacancy"}
+
+
+def test_colour_line_ocr_recovers_builders_critical_fields():
+    from pathlib import Path
+    data = Path("data/evaluation/root-cause/builders-screenshot-561.png").read_bytes()
+    preview = image_preview(data)
+    text = preview.text.casefold()
+    assert preview.strategy.startswith("colour line segmentation")
+    assert preview.quality == "readable"
+    assert "store assistants" in text
+    assert "ability to cope in busy work environment" in text
+    assert "20 december 2020" in text
+    assert "builderswarehousejobs@gmail.com" in text

@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from backend import investigation, main, models, retrieval
@@ -57,7 +58,7 @@ def test_selected_conflicting_source_is_not_an_advertised_impersonation(monkeypa
     monkeypatch.setattr(models, "chat", patterned_model)
     monkeypatch.setattr(retrieval, "fetch_job_page", lambda url: fixture_fetch(case, url))
     result = investigation.investigate(investigation.InvestigationRequest(text=case["text"], job_url=case["url"]))
-    assert result.application_channel == "missing" and result.decision.assessment == "Unverified"
+    assert result.application_channel == "user_supplied_verification_url" and result.decision.assessment == "Unverified"
 
 
 def test_explanation_rejects_fabricated_ids_and_preserves_decision(monkeypatch):
@@ -76,6 +77,63 @@ def test_explanation_rejects_fabricated_ids_and_preserves_decision(monkeypatch):
     assert result.explanation.status == "fallback" and result.partial
     assert "invented_fact" not in result.explanation.text
     assert {item.id for item in result.decision.findings} == set(result.explanation.ordered_ids)
+
+
+def test_contextual_and_statistical_signals_require_verification_not_fraud():
+    content = SimpleNamespace(
+        indicators=[],
+        contextual_concerns=[SimpleNamespace(explanation="The duties describe forwarding parcels to an unknown address.") for _ in range(2)],
+        learned_signal=SimpleNamespace(status="available", label="pattern_associated"),
+        content_risk="Insufficient information", reasoning="Insufficient text", analysis_status="complete",
+    )
+    extraction = SimpleNamespace(status="complete", evidence={})
+    source = SimpleNamespace(
+        application_urls=[], vacancy_status="No matching public vacancy", comparisons=[],
+        employer_domain=SimpleNamespace(status="unknown", reason="Unknown"),
+        contact_email=SimpleNamespace(status="unknown", reason="Unknown"), online=None,
+        selected_url=None, registry_record=None, page=None, model_status="complete",
+    )
+    result = investigation.decide(extraction, content, source, "missing")
+    assert result.assessment == "Suspicious"
+    assert result.rule == "contextual_patterns_require_verification"
+    assert any(item.id == "statistical_pattern_signal" for item in result.findings)
+
+
+def test_statistical_positive_without_qwen_concern_is_explicit_screening_lead():
+    content = SimpleNamespace(
+        indicators=[], contextual_concerns=[],
+        learned_signal=SimpleNamespace(status="available", label="pattern_associated"),
+        content_risk="Low observed risk", reasoning="No concrete warning", analysis_status="complete",
+    )
+    extraction = SimpleNamespace(status="complete", evidence={})
+    source = SimpleNamespace(
+        application_urls=[], vacancy_status="No matching public vacancy", comparisons=[],
+        employer_domain=SimpleNamespace(status="unknown", reason="Unknown"),
+        contact_email=SimpleNamespace(status="unknown", reason="Unknown"), online=None,
+        selected_url=None, registry_record=None, page=None, model_status="complete",
+    )
+    result = investigation.decide(extraction, content, source, "missing")
+    assert result.assessment == "Unverified"
+    assert result.rule == "statistical_pattern_requires_verification"
+    assert any(item.id == "statistical_screening" for item in result.findings)
+
+
+def test_duplicate_contextual_concerns_do_not_trigger_two_concern_policy():
+    quote = SimpleNamespace(excerpt="receiving parcels at home and forwarding them to the coordinator.", start=0, end=62)
+    concerns = [SimpleNamespace(category="reshipping_or_parcel_handling", evidence=[quote],
+                                explanation="same clue", kind="observation", certainty="supported_text"),
+                SimpleNamespace(category="unknown_employer_transfer_request", evidence=[quote],
+                                explanation="same clue phrased differently", kind="inference", certainty="uncertain")]
+    content = SimpleNamespace(indicators=[], contextual_concerns=concerns,
+                              learned_signal=SimpleNamespace(status="available", label="no_pattern_detected"),
+                              content_risk="Insufficient information", reasoning="Sparse", analysis_status="complete")
+    extraction = SimpleNamespace(status="complete", evidence={})
+    source = SimpleNamespace(application_urls=[], vacancy_status="No matching public vacancy", comparisons=[],
+                             employer_domain=SimpleNamespace(status="unknown", reason="Unknown"),
+                             contact_email=SimpleNamespace(status="unknown", reason="Unknown"), online=None,
+                             selected_url=None, registry_record=None, page=None, model_status="complete")
+    result = investigation.decide(extraction, content, source, "missing")
+    assert result.rule != "contextual_patterns_require_verification"
 
 
 def test_api_contract_and_stream(monkeypatch):

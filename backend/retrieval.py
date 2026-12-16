@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
+from string import ascii_letters, digits
 from time import monotonic
 from typing import Protocol
 from urllib.parse import parse_qsl, urljoin, urlsplit
@@ -57,6 +58,28 @@ def url_parts(url: str):
     return parsed
 
 
+def audit_url(value):
+    """Keep public candidate URLs free of embedded credentials and private literal targets."""
+    try:
+        parsed = url_parts(value)
+        hostname = parsed.hostname
+        if "." not in hostname or hostname.endswith((".localhost", ".local", ".internal")):
+            return None
+        try:
+            address = ipaddress.ip_address(hostname)
+        except ValueError:
+            address = None
+        if address and (not address.is_global or address.is_multicast or address.is_reserved):
+            return None
+        if any(key.lower().replace("-", "_") in {"password", "passwd", "secret", "api_key", "apikey",
+                                                  "access_token", "auth_token", "token", "otp"}
+               for key, _ in parse_qsl(parsed.query, max_num_fields=64)):
+            return None
+        return parsed._replace(fragment="").geturl()
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
 def public_ip(host, port):
     answers = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     addresses = [ipaddress.ip_address(row[4][0]) for row in answers]
@@ -66,7 +89,7 @@ def public_ip(host, port):
     return next((str(ip) for ip in addresses if ip.version == 4), str(addresses[0]))
 
 
-def page_data(content: bytes, encoding: str | None):
+def page_data(content: bytes, encoding: str | None, *, issuer_directory=False):
     soup = BeautifulSoup(content, "html.parser", from_encoding=encoding)
     title = soup.title.get_text(" ", strip=True)[:240] if soup.title else ""
     published = soup.find("meta", property="article:published_time")
@@ -94,6 +117,12 @@ def page_data(content: bytes, encoding: str | None):
         schema.append({"page_description": description["content"][:500]})
     schema.append({"linked_pages": [(anchor.get("href"), anchor.get_text(" ", strip=True)[:180])
                                    for anchor in body.find_all("a", href=True, limit=150)]})
+    if issuer_directory:
+        schema.append({"issuer_directory": [
+            (anchor["data-title"][:160], anchor["href"])
+            for anchor in body.select('a[data-title][href^="/company/"]', limit=900)
+            if all(char in ascii_letters + digits + "-_" for char in anchor["href"].removeprefix("/company/"))
+        ]})
     excerpt = (body.get_text("\n", strip=True)[:23300] + "\n" + contact).strip()
     publication = published.get("content") if published else None
     return title, publication[:80] if isinstance(publication, str) else None, excerpt, schema
@@ -168,7 +197,8 @@ def cached_page(url: str, time_bucket: int, *, html_only=False):
                 if kind == "application/pdf":
                     page = public_pdf_data(bytes(content))
                 else:
-                    page = page_data(bytes(content), response.charset_encoding)
+                    page = page_data(bytes(content), response.charset_encoding,
+                                     issuer_directory=(host == "dps.psx.com.pk" and parsed.path == "/screener"))
                 title, published, excerpt, schema = page
                 return current, now(), (title, published, excerpt, [*schema, {"redirect_chain": redirects}])
     raise ValueError("Too many redirects.")
@@ -187,22 +217,21 @@ class SearchProvider(Protocol):
 
 
 @lru_cache(maxsize=128)
-def ddgs_search(query, bucket):
+def ddgs_search(query, bucket, backend="auto"):
     from ddgs import DDGS
-    return tuple(row["href"] for row in DDGS(timeout=4).text(
-        query, max_results=3, backend="auto") if row.get("href"))
+    from ddgs.exceptions import DDGSException
+    try:
+        return tuple(row["href"] for row in DDGS(timeout=4).text(
+            query, max_results=3, backend=backend) if row.get("href"))
+    except DDGSException as error:
+        if str(error).strip().lower() == "no results found.":
+            return ()
+        raise
 
 
 class DDGSSearch:
-    def search(self, query):
-        from ddgs.exceptions import DDGSException
-
-        try:
-            return list(ddgs_search(query, int(monotonic() // 300)))
-        except DDGSException as error:
-            if str(error).strip().lower() == "no results found.":
-                return []
-            raise
+    def search(self, query, *, backend="auto"):
+        return list(ddgs_search(query, int(monotonic() // 300), backend))
 
 
 def safe_terms(value):

@@ -53,6 +53,9 @@ def summarize(rows, method):
 
 
 def run(dataset, output, expected_hash):
+    # Preserve the Phase 2 frozen Qwen 2.5 baseline even when the application
+    # is configured with a newer fraud-context model.
+    models.FRAUD_MODEL = models.OLLAMA_MODEL
     fingerprint = sha256(dataset)
     if fingerprint != expected_hash.lower():
         raise SystemExit(f"Dataset SHA-256 mismatch. Expected {expected_hash}, got {fingerprint}.")

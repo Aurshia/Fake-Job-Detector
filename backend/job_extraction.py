@@ -54,12 +54,12 @@ LINK = re.compile(r"""(?i)(?<![\w@/.])(?:https?://[^\s<>"“”]+|www\.[^\s<>"�
                   r"""(?:[\w-]+\.)+(?:com|org|net|io|co|jobs|careers|edu|gov|uk|pk|de|au|ca|in|us)"""
                   r"""(?=/)[^\s<>"“”]*)""")
 HOST = re.compile(r"(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+", re.I)
-CURRENCY = re.compile(r"(?<!\w)(?:USD|GBP|EUR|CAD|AUD|PKR|INR|AED|SAR|CHF|SGD|NZD)(?!\w)|US\$|CA\$|AU\$|[€£]",
+CURRENCY = re.compile(r"(?<!\w)(?:USD|GBP|EUR|CAD|AUD|PKR|INR|AED|SAR|CHF|SGD|NZD)(?!\w)|US\$|CA\$|AU\$|[\u20ac\u00a3]",
                       re.I)
 AMOUNT = re.compile(r"(?:\d{1,3}(?:[,.]\d{3})+|\d+)(?:\.\d{1,2})?[kK]?\b")
-PAY_AMOUNT = r"(?:(?:[A-Z]{3}|US\$|CA\$|AU\$|[€£$])\s*)?\d[\d,]*(?:\.\d{1,2})?[kK]?"
+PAY_AMOUNT = r"(?:(?:[A-Z]{3}|US\$|CA\$|AU\$|[\$\u20ac\u00a3\ufffd])\s*)?\d[\d,]*(?:\.\d{1,2})?[kK]?"
 INLINE_SALARY = re.compile(
-    r"\b(?:(?:this|the) (?:role|job|position) pays|(?:base )?salary (?:is|of))\s+"
+    r"\b(?:(?:this|the) (?:role|job|position) pays|(?:base )?salary (?:is|of)|(?:earn|make))\s+"
     rf"({PAY_AMOUNT}(?:\s*(?:–|—|-|to)\s*{PAY_AMOUNT})?"
     r"(?:\s+(?:per |a )?(?:hour|week|month|year)|\s+(?:hourly|weekly|monthly|annually))?)\b", re.I
 )
@@ -73,8 +73,20 @@ LINK_SEPARATOR = re.compile(r"(?:\s|[,;/|]|\bor\b|\band\b)*", re.I)
 CONTACT = re.compile(r"\b(?:contact|recruit(?:er|ment)|email|phone|call|apply)\b", re.I)
 WORK_SCHEDULE = re.compile(r"\b(?:days?\s*(?:/|per)\s*week|days?\s+a\s+week|in[- ]office|hybrid schedule)\b", re.I)
 TEAM_BACKGROUND = re.compile(r"(?i)^(?:the|our|this)\s+(?:team|company|organization|department|business)\b")
+EMPLOYER_CONTEXT = re.compile(
+    r"(?im)(?:^|:\s*)(?:at|about)\s+([A-Z][^,\n.;:]{2,100}?)(?=\s*[,.;:]|\s*$)"
+)
 NON_ROLE = re.compile(r"\b(?:team|department|division|organization|company|group|unit)$", re.I)
 ROLE_CUE = re.compile(r"(?i)\b(?:you will|you(?:'|’)ll|responsible for|the role involves|your duties)\b")
+POSTER_TITLE_REJECT = re.compile(
+    r"(?i)\b(?:apply now|we(?:'|’)re hiring|vacancy alert|position available|great for|earn|pay|salary|"
+    r"monday|tuesday|wednesday|thursday|friday|weekly|hourly|per week|per hour|available now)\b|"
+    r"[$€£]|@|https?://"
+)
+POSTER_CONTEXT = re.compile(
+    r"(?i)\b(?:position|vacancy|job|hiring|recruit|pay|salary|apply|application|experience|qualifications?|"
+    r"responsibilities|duties|work from|full[- ]time|part[- ]time|bonuses?|training|available)\b"
+)
 JOB_PATH = re.compile(r"/(?:jobs?|careers?|apply|vacanc(?:y|ies)|positions?)(?:[/#?]|$)", re.I)
 TLD = tldextract.TLDExtract(suffix_list_urls=())
 ATS = {"greenhouse.io", "lever.co", "myworkdayjobs.com", "linkedin.com", "indeed.com", "workable.com",
@@ -238,6 +250,67 @@ def add_heading(text, add):
             if "company" in match.groupdict():
                 add("company_name", *match.span("company"))
             break
+    else:
+        # Recruitment posters often put a short role heading on its own line
+        # with no ``Title:`` label. Accept it only when nearby text supplies
+        # recruitment context; this avoids treating slogans, salaries or
+        # arbitrary social-media headings as job titles.
+        lines = list(re.finditer(
+            r"(?m)^[ \t]*(?P<title>[A-Za-z][A-Za-z0-9 /&(),.'â€“-]{2,85})[ \t]*$",
+            text[:1800],
+        ))
+        for match in lines[:12]:
+            value = match["title"].strip()
+            if (not value or HEADING.match(value) or NON_ROLE.search(value) or POSTER_TITLE_REJECT.search(value)
+                    or re.search(r"(?i)\b(?:is|are)\s+hiring\b", value)
+                    or re.search(r"(?i)\b(?:leads|provides|supports|offers|works|helps|joins)\b", value)
+                    or len(value.split()) > 8
+                    or (re.fullmatch(r"[A-Z\s]+", value) and len(value.split()) > 5)):
+                continue
+            window = text[max(0, match.start() - 260):min(len(text), match.end() + 520)]
+            if not POSTER_CONTEXT.search(window):
+                continue
+            if value[:1].isupper() and (
+                len(value.split()) <= 5 or re.search(
+                    r"(?i)\b(?:assistant|clerk|operator|coordinator|manager|analyst|technician|engineer|"
+                    r"specialist|teacher|tutor|entry|representative|driver|officer)\b", value
+                )
+            ):
+                add("job_title", *match.span("title"))
+                break
+
+
+def candidate_score(field, item, text):
+    """Prefer a model value supported by the advertisement as a whole.
+
+    Chunked extraction can produce one valid quote per chunk, with a later chunk
+    occasionally naming a team, product, or alternate role. The old merge code
+    discarded the entire field whenever those candidates differed. A score based
+    only on source support keeps the explicit quote requirement while selecting
+    the strongest candidate. Ties remain ambiguous and are intentionally left
+    empty.
+    """
+    value = item.value.strip()
+    occurrences = len(list(re.finditer(rf"(?<!\w){re.escape(value)}(?!\w)", text, re.I)))
+    score = occurrences * 2
+    before = text[max(0, item.start - 100):item.start]
+    after = text[item.end:item.end + 80]
+    if field == "company_name":
+        if re.search(r"(?i)\b(?:company|employer|organization|organisation|join|at|with)\b", before):
+            score += 3
+        if re.search(r"(?i)\b(?:is|are)\s+(?:hiring|recruiting|seeking)\b", after):
+            score += 3
+    elif field == "job_title":
+        if re.search(r"(?i)\b(?:job title|position|role|vacancy|hiring for|seeking)\b", before):
+            score += 3
+        if re.search(r"(?i)\b(?:at|for|with)\s+[A-Z][\w&.-]*(?:\s+[A-Z][\w&.-]*){0,4}", after):
+            score += 3
+        if item.start == 0 or text[item.start - 1] == "\n":
+            score += 1
+    elif field == "location":
+        if re.search(r"(?i)\b(?:location|based in|work site|work location)\b", before):
+            score += 3
+    return score
 
 
 def extract_job(text, *, capture=None):
@@ -279,6 +352,16 @@ def extract_job(text, *, capture=None):
                 add(field, start, start + len(value))
                 continue
             add(field, start, end)
+    # Many public ATS feeds put the employer in an introductory sentence
+    # ("At Example Corp" / "About Example Corp") rather than a Company label.
+    # Treat this as grounded, inferred evidence from the advertisement itself;
+    # never infer an employer from an ATS board slug alone.
+    if not explicit.get("company_name"):
+        for match in EMPLOYER_CONTEXT.finditer(safe_text):
+            value = match.group(1).strip()
+            if value and not re.fullmatch(r"(?:the|our|this)\s+\w+", value, re.I):
+                add("company_name", match.start(1), match.end(1), basis="inferred")
+                break
     if not explicit.get("employment_type"):
         match = TYPE.search(safe_text)
         if match:
@@ -343,7 +426,8 @@ def extract_job(text, *, capture=None):
     rejected = 0
     try:
         for offset, chunk in phases:
-            proposed = models.chat(SemanticFields, PROMPT, {"advertisement": chunk}, response_log=capture)
+            proposed = models.chat(SemanticFields, PROMPT, {"advertisement": chunk},
+                                   model=models.EXTRACTION_MODEL, response_log=capture)
             if proposed is None:
                 failed += 1
                 continue
@@ -362,7 +446,9 @@ def extract_job(text, *, capture=None):
                                 for span in competing_spans)
                 ), None) if value else None
                 if (not match or HEADING.match(value) or value.casefold() in {"null", "unknown", "not specified", "n/a"}
-                        or (field == "job_title" and NON_ROLE.search(value))
+                        or (field == "job_title" and (NON_ROLE.search(value)
+                            or (re.search(r"\b(?:is|are)\s+(?:hiring|seeking|recruiting)\b", value, re.I)
+                                and (len(value.split()) >= 6 or value.rstrip().endswith(".")))))
                         or (field == "employment_type" and not TYPE.search(value))
                         or (field == "location" and WORK_SCHEDULE.search(value))
                         or (field == "responsibilities" and TEAM_BACKGROUND.search(value) and not ROLE_CUE.search(value))):
@@ -400,8 +486,14 @@ def extract_job(text, *, capture=None):
                 selected_evidence[field] = choices
         elif choices:
             if len(choices) > 1:
-                warnings.append(f"Conflicting candidates for {field.replace('_', ' ')}. Review the advertisement.")
-                continue
+                ranked = sorted(((candidate_score(field, item, text), item) for item in choices),
+                                key=lambda pair: pair[0], reverse=True)
+                best_score = ranked[0][0]
+                tied = [item for score, item in ranked if score == best_score]
+                if len(tied) > 1:
+                    warnings.append(f"Conflicting candidates for {field.replace('_', ' ')}. Review the advertisement.")
+                    continue
+                choices = tied
             chosen[field] = choices[0].value
             selected_evidence[field] = choices
 
@@ -426,7 +518,7 @@ def extract_job(text, *, capture=None):
     return ExtractionResult(
         job=JobInformation(**chosen), evidence=selected_evidence,
         status="complete" if not failed else "partial" if selected_evidence else "failed",
-        warnings=warnings, model=models.OLLAMA_MODEL, input_chars=len(text), chunks=len(phases),
+        warnings=warnings, model=models.EXTRACTION_MODEL, input_chars=len(text), chunks=len(phases),
         model_attempts=len(observations),
         json_failures=sum(item.get("reason") == "invalid JSON" for item in observations),
         schema_failures=sum(item.get("reason") == "schema validation failed" for item in observations),
